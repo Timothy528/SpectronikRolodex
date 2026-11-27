@@ -1,0 +1,2516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Rolodex · Spectronik &amp; Area65</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Saira:wdth,wght@87.5,500;87.5,600;87.5,700&display=swap" rel="stylesheet">
+  <style>
+  /* Spectronik / Area65 Rolodex — v0.4.0
+     Brand values sampled from the Area65 logo files: black #030708, signal red #ED1B24, graphite #6D6E72. */
+  :root {
+    --carbon: #030708;
+    --carbon-2: #11171a;
+    --carbon-3: #1c2428;
+    --signal: #ed1b24;
+    --signal-deep: #c4121a;
+    --signal-wash: #fde8e9;
+    --graphite: #6d6e72;
+    --graphite-2: #9a9ca1;
+    --paper: #edeff1;
+    --surface: #ffffff;
+    --line: #d9dce0;
+    --line-2: #e7e9ec;
+    --ink: #030708;
+    --ink-2: #3b3f44;
+    --amber: #9a5200;
+    --amber-wash: #fff3e2;
+    --green: #13703a;
+    --green-wash: #e6f4ea;
+    --blue-wash: #eaf1fb;
+    --blue: #1d4a8a;
+    --r-lg: 14px;
+    --r: 9px;
+    --r-sm: 6px;
+    --rail: 236px;
+    --display: "Saira", "IBM Plex Sans", system-ui, sans-serif;
+    --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    --lift: 0 1px 2px rgba(3, 7, 8, .08), 0 6px 18px rgba(3, 7, 8, .07);
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: var(--body); font-size: 15px; line-height: 1.5; color: var(--ink); background: var(--paper);
+    -webkit-text-size-adjust: 100%; -webkit-font-smoothing: antialiased;
+  }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+  a { color: var(--signal-deep); }
+  h1, h2, h3 { font-family: var(--display); font-stretch: 87.5%; letter-spacing: .1px; margin: 0; line-height: 1.15; }
+  h1 { font-size: 30px; font-weight: 700; }
+  h2 { font-size: 20px; font-weight: 600; }
+  h3 { font-size: 16.5px; font-weight: 600; }
+  .muted { color: var(--graphite); }
+  .hint { color: var(--graphite); margin: 4px 0 0; font-size: 14px; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* ---------- Shell ---------- */
+  .shell { min-height: 100vh; }
+  .rail {
+    position: fixed; inset: 0 auto 0 0; width: var(--rail); background: var(--carbon); color: #fff;
+    display: flex; flex-direction: column; padding: 22px 14px 16px; z-index: 20;
+  }
+  .rail-brand { padding: 0 8px 18px; }
+  .rail-brand img { display: block; width: 150px; height: auto; }
+  .rail-brand .product { font-family: var(--display); font-stretch: 87.5%; font-size: 15px; font-weight: 600; color: var(--graphite-2); margin-top: 8px; letter-spacing: .4px; }
+  .scan-cta {
+    display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%;
+    background: var(--signal); color: #fff; border: 0; border-radius: var(--r); padding: 11px 12px; cursor: pointer;
+    font-family: var(--display); font-stretch: 87.5%; font-weight: 600; font-size: 16px; margin-bottom: 18px;
+  }
+  .scan-cta:hover { background: var(--signal-deep); }
+  .scan-cta svg { width: 20px; height: 20px; flex: none; }
+  .seg svg { width: 16px; height: 16px; vertical-align: -3px; }
+  .rail-nav { display: flex; flex-direction: column; gap: 2px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 11px; width: 100%; text-align: left; background: transparent; border: 0;
+    color: #c8cbcf; padding: 9px 10px; border-radius: var(--r-sm); cursor: pointer; position: relative;
+    font-family: var(--display); font-stretch: 87.5%; font-size: 16px; font-weight: 500;
+  }
+  .nav-item svg { width: 19px; height: 19px; flex: none; opacity: .8; }
+  .nav-item:hover { background: var(--carbon-2); color: #fff; }
+  .nav-item.active { background: var(--carbon-3); color: #fff; }
+  .nav-item.active::before { content: ""; position: absolute; left: -14px; top: 7px; bottom: 7px; width: 3px; background: var(--signal); border-radius: 0 3px 3px 0; }
+  .nav-item .count { margin-left: auto; font-family: var(--body); font-size: 12.5px; color: var(--graphite-2); }
+  .nav-item .badge { margin-left: auto; }
+  .badge { background: var(--signal); color: #fff; border-radius: 999px; padding: 0 7px; font-size: 12px; font-weight: 600; line-height: 19px; font-family: var(--body); }
+  .rail-foot { margin-top: auto; padding: 14px 8px 0; border-top: 1px solid var(--carbon-3); font-size: 12.5px; color: var(--graphite-2); }
+  .rail-foot .me { color: #e6e7e9; font-weight: 500; font-size: 13.5px; margin-bottom: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .mbar { display: none; }
+  .tabbar { display: none; }
+
+  main { margin-left: var(--rail); padding: 28px 36px 60px; max-width: calc(1240px + var(--rail)); }
+  .view-head { display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+  .view-head .spacer { flex: 1; }
+
+  .banner { padding: 12px 14px; border-radius: var(--r); margin-bottom: 18px; background: var(--amber-wash); color: var(--amber); border: 1px solid #f1d2a6; }
+  .banner.error { background: var(--signal-wash); color: #8e0f15; border-color: #f6c3c5; }
+
+  .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 18px 20px; margin-bottom: 18px; }
+  .panel-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 12px; }
+  .panel-head .spacer { flex: 1; }
+  .link-btn { background: none; border: 0; color: var(--signal-deep); cursor: pointer; padding: 0; font-size: 14px; font-weight: 500; }
+  .link-btn:hover { text-decoration: underline; }
+  /* v0.5.0 login */
+  .login { position: fixed; inset: 0; z-index: 1000; background: var(--carbon, #030708); display: flex; align-items: center; justify-content: center; padding: 16px; }
+  .login[hidden] { display: none; }
+  .login-box { width: 100%; max-width: 380px; background: #fff; border-radius: 12px; padding: 26px 22px; box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+  .login-box h1 { margin: 14px 0 4px; font-size: 22px; }
+  .login-brand { font-family: 'Saira', sans-serif; font-weight: 700; font-size: 20px; color: #030708; }
+  .login-brand span { display: block; font-family: 'IBM Plex Sans', sans-serif; font-weight: 400; font-size: 13px; color: #6d6e72; }
+  .login-box .field label { display: block; font-size: 13px; color: #4b4f56; margin-bottom: 4px; }
+  .login-box .input { width: 100%; box-sizing: border-box; }
+  .input.pin { letter-spacing: .4em; font-size: 20px; }
+  .lg-err { color: #c4121a; font-size: 14px; min-height: 18px; margin-top: 10px; }
+  .login-ver { margin-top: 16px; text-align: center; font-size: 12px; color: #6d6e72; }
+  .rail-foot .signout { color: var(--graphite-2); font-size: 12.5px; margin-top: 6px; }
+
+  /* ---------- Buttons & inputs ---------- */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    font-size: 14.5px; font-weight: 500; border-radius: var(--r); padding: 9px 15px; border: 1px solid var(--line);
+    background: var(--surface); color: var(--ink); cursor: pointer; min-height: 40px; text-decoration: none; white-space: nowrap;
+  }
+  .btn:hover { border-color: #b9bdc3; }
+  .btn svg { width: 17px; height: 17px; }
+  .btn.primary { background: var(--signal); border-color: var(--signal); color: #fff; font-weight: 600; }
+  .btn.primary:hover { background: var(--signal-deep); border-color: var(--signal-deep); }
+  .btn.dark { background: var(--carbon); border-color: var(--carbon); color: #fff; }
+  .btn.small { padding: 5px 10px; min-height: 32px; font-size: 13.5px; }
+  .btn.danger { color: #9b1219; }
+  .btn:disabled { cursor: default; opacity: .5; }
+  .input, .field input, .field textarea, .field select, .toolbar select {
+    font-size: 15px; padding: 9px 11px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); width: 100%;
+  }
+  .field textarea { min-height: 72px; resize: vertical; }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; background: var(--surface); }
+  .seg button { border: 0; background: transparent; padding: 7px 13px; cursor: pointer; font-size: 14px; color: var(--ink-2); }
+  .seg button.on { background: var(--carbon); color: #fff; }
+
+  .status { margin-top: 12px; color: var(--ink-2); display: flex; align-items: center; gap: 8px; }
+  .spinner { width: 16px; height: 16px; border: 2px solid var(--line); border-top-color: var(--signal); border-radius: 50%; animation: spin .8s linear infinite; flex: none; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .empty { color: var(--graphite); text-align: center; padding: 30px 12px; }
+  .pill { font-size: 12px; padding: 2px 9px; border-radius: 999px; background: #eceef0; color: var(--ink-2); white-space: nowrap; font-weight: 500; }
+  .pill.high { background: var(--green-wash); color: var(--green); }
+  .pill.medium { background: var(--amber-wash); color: var(--amber); }
+  .pill.low, .pill.red { background: var(--signal-wash); color: #8e0f15; }
+
+  /* ---------- Home ---------- */
+  .hello { color: var(--graphite); font-size: 15px; margin-bottom: 4px; }
+  .network {
+    font-family: var(--display); font-stretch: 87.5%; font-weight: 600; font-size: 34px; line-height: 1.12; margin: 0 0 26px; max-width: 34ch;
+  }
+  .network b { font-weight: 700; }
+  .rack-wrap { margin: 0 -36px 28px; padding: 0 36px; }
+  .rack-head { display: flex; align-items: baseline; gap: 12px; margin-bottom: 12px; }
+  .rack-head .spacer { flex: 1; }
+  .rack { display: flex; gap: 18px; overflow-x: auto; padding: 4px 4px 18px; scroll-snap-type: x proximity; }
+  .rack .ccard { width: 238px; flex: none; scroll-snap-align: start; }
+  .home-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 18px; align-items: start; }
+  .fu-list { display: flex; flex-direction: column; }
+  .fu {
+    display: grid; grid-template-columns: 92px 1fr auto; gap: 12px; align-items: center; padding: 11px 0; border-top: 1px solid var(--line-2);
+  }
+  .fu:first-child { border-top: 0; }
+  .fu .when { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .fu .when.late { color: var(--signal-deep); }
+  .fu .who { cursor: pointer; min-width: 0; }
+  .fu .who strong { display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fu .who span { display: block; color: var(--graphite); font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bars { display: flex; flex-direction: column; gap: 7px; }
+  .bar { display: grid; grid-template-columns: minmax(90px, 140px) 1fr 34px; gap: 10px; align-items: center; background: none; border: 0; padding: 2px 0; cursor: pointer; text-align: left; font-size: 14px; }
+  .bar .lbl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bars.wide .bar { grid-template-columns: minmax(120px, 260px) 1fr 34px; }
+  .bar .track { height: 9px; background: #eceef0; border-radius: 9px; overflow: hidden; }
+  .bar .fill { display: block; height: 100%; background: var(--carbon); border-radius: 9px; }
+  .bar:hover .fill { background: var(--signal); }
+  .bar .n { text-align: right; color: var(--graphite); font-variant-numeric: tabular-nums; font-size: 13px; }
+  .split { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+  .subhead { font-family: var(--display); font-stretch: 87.5%; font-weight: 600; font-size: 15.5px; margin: 0 0 10px; color: var(--ink-2); }
+  .tagcloud { display: flex; flex-wrap: wrap; gap: 7px; }
+  .tagchip { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 3px 11px; font-size: 13.5px; cursor: pointer; }
+  .tagchip:hover { border-color: var(--signal); color: var(--signal-deep); }
+  .tagchip .n { color: var(--graphite); margin-left: 5px; font-size: 12.5px; }
+
+  /* ---------- Contact cards (the card wall) ---------- */
+  .ccard { background: none; border: 0; padding: 0; text-align: left; cursor: pointer; display: block; width: 100%; }
+  .ccard .face {
+    aspect-ratio: 90 / 55; border-radius: 7px; overflow: hidden; background: var(--surface); position: relative;
+    box-shadow: var(--lift); transition: transform .15s ease, box-shadow .15s ease;
+  }
+  .ccard:hover .face, .ccard:focus-visible .face { transform: translateY(-2px); box-shadow: 0 2px 4px rgba(3,7,8,.1), 0 12px 26px rgba(3,7,8,.12); }
+  .ccard .face img { width: 100%; height: 100%; object-fit: cover; display: block; background: #f4f5f6; }
+  .ccard .cap { padding: 9px 2px 0; }
+  .ccard .cap strong { display: block; font-weight: 600; font-size: 14.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ccard .cap span { display: block; color: var(--graphite); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ccard .flag { position: absolute; top: 8px; right: 8px; }
+  /* Typeset stand-in when there is no card image yet */
+  .typeset { position: absolute; inset: 0; padding: 12% 9% 0 12%; display: flex; flex-direction: column; background: #fbfbfc; }
+  .typeset::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5%; background: var(--carbon); }
+  .typeset::after { content: ""; position: absolute; left: 0; top: 0; height: 26%; width: 5%; background: var(--signal); }
+  .typeset .t-name { font-family: var(--display); font-stretch: 87.5%; font-weight: 700; font-size: 17px; line-height: 1.1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .typeset .t-role { font-size: 11.5px; color: var(--graphite); margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .typeset .t-co { margin-top: auto; margin-bottom: 11%; font-family: var(--display); font-stretch: 87.5%; font-weight: 600; font-size: 12.5px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* ---------- People ---------- */
+  .searchbar { position: relative; flex: 1 1 380px; max-width: 640px; }
+  .searchbar svg { position: absolute; left: 13px; top: 50%; width: 18px; height: 18px; transform: translateY(-50%); color: var(--graphite); }
+  .searchbar input { width: 100%; font-size: 16px; padding: 11px 44px 11px 40px; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); }
+  .searchbar kbd { position: absolute; right: 11px; top: 50%; transform: translateY(-50%); font: 12px var(--body); color: var(--graphite); border: 1px solid var(--line); border-radius: 5px; padding: 0 6px; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 14px 0 6px; }
+  .toolbar select { width: auto; max-width: 190px; font-size: 14px; padding: 7px 9px; }
+  .toolbar select.on { border-color: var(--carbon); box-shadow: inset 0 0 0 1px var(--carbon); }
+  .resultbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 12px 0 16px; }
+  .resultbar .spacer { flex: 1; }
+  .filter-toggle { display: none; }
+  .resultbar .count { font-family: var(--display); font-stretch: 87.5%; font-weight: 600; font-size: 17px; }
+  .export-out { margin: -6px 0 16px; font-size: 14px; }
+  .export-out textarea { width: 100%; min-height: 70px; font-size: 13px; border: 1px solid var(--line); border-radius: var(--r); padding: 8px; }
+  .wall { display: grid; grid-template-columns: repeat(auto-fill, minmax(214px, 1fr)); gap: 24px 20px; }
+  .more-row { text-align: center; margin-top: 22px; }
+
+  .table-wrap { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: auto; max-height: calc(100vh - 230px); }
+  table.grid { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 14px; }
+  table.grid th {
+    position: sticky; top: 0; background: #f6f7f8; text-align: left; font-weight: 600; font-size: 13px; color: var(--ink-2);
+    padding: 9px 12px; border-bottom: 1px solid var(--line); white-space: nowrap; cursor: pointer; user-select: none; z-index: 1;
+  }
+  table.grid th .arrow { color: var(--signal); margin-left: 4px; }
+  table.grid td { padding: 9px 12px; border-bottom: 1px solid var(--line-2); vertical-align: top; max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  table.grid tbody tr { cursor: pointer; }
+  table.grid tbody tr:hover td { background: #fafafb; }
+  table.grid td.name { font-weight: 600; }
+
+  /* ---------- Drawer ---------- */
+  .drawer { position: fixed; inset: 0; z-index: 40; }
+  .drawer-scrim { position: absolute; inset: 0; background: rgba(3, 7, 8, .45); animation: fade .15s ease; }
+  .drawer-panel {
+    position: absolute; top: 0; right: 0; bottom: 0; width: min(560px, 100%); background: var(--paper); overflow-y: auto;
+    box-shadow: -10px 0 30px rgba(3,7,8,.18); animation: slidein .2s ease;
+  }
+  @keyframes slidein { from { transform: translateX(30px); opacity: .4; } to { transform: none; opacity: 1; } }
+  @keyframes fade { from { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .drawer-panel, .drawer-scrim, .ccard .face { animation: none; transition: none; } }
+  .d-top { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 8px; padding: 10px 14px; background: var(--carbon); color: #fff; }
+  .d-top .id { font-size: 13px; color: var(--graphite-2); }
+  .d-top .spacer { flex: 1; }
+  .icon-btn { background: transparent; border: 0; color: inherit; cursor: pointer; width: 36px; height: 36px; border-radius: 8px; display: grid; place-items: center; }
+  .icon-btn:hover { background: rgba(255,255,255,.1); }
+  .icon-btn svg { width: 20px; height: 20px; }
+  .d-body { padding: 18px 20px 30px; }
+  .d-card { position: relative; }
+  .d-card .face { aspect-ratio: 90 / 55; border-radius: 9px; overflow: hidden; background: var(--surface); box-shadow: var(--lift); position: relative; cursor: zoom-in; }
+  .d-card .face img { width: 100%; height: 100%; object-fit: contain; background: #f4f5f6; display: block; }
+  .d-card .sides { position: absolute; right: 10px; bottom: 10px; }
+  .d-card .sides .seg button { padding: 4px 10px; font-size: 13px; }
+  .d-name { margin-top: 18px; }
+  .d-name h2 { font-size: 27px; font-weight: 700; }
+  .d-name .alt { color: var(--graphite); font-size: 14.5px; margin-top: 2px; }
+  .d-name .role { margin-top: 6px; font-size: 15.5px; }
+  .d-name .co { font-family: var(--display); font-stretch: 87.5%; font-weight: 600; font-size: 17px; }
+  .quick { display: flex; gap: 8px; flex-wrap: wrap; margin: 16px 0 6px; }
+  .d-sec { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 14px 16px; margin-top: 14px; }
+  .d-sec h3 { margin-bottom: 8px; }
+  .kv { display: grid; grid-template-columns: 112px 1fr; gap: 6px 14px; margin: 0; font-size: 14.5px; }
+  .kv dt { color: var(--graphite); }
+  .kv dd { margin: 0; white-space: pre-wrap; word-break: break-word; }
+  .kv dd a { color: var(--ink); text-decoration-color: var(--line); }
+  .kv dd .copy { margin-left: 6px; white-space: nowrap; font-size: 12px; color: var(--graphite); background: none; border: 0; cursor: pointer; padding: 0; }
+  .kv dd .copy:hover { color: var(--signal-deep); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { background: var(--signal-wash); color: #7d0d12; border-radius: 999px; padding: 2px 4px 2px 10px; font-size: 13px; display: inline-flex; align-items: center; gap: 3px; }
+  .chip.plain { padding-right: 10px; }
+  .chip button { border: 0; background: transparent; cursor: pointer; font-size: 15px; line-height: 1; color: inherit; padding: 0 4px; }
+  .fu-form { display: grid; grid-template-columns: 150px 1fr; gap: 8px; }
+  .fu-form .acts { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; }
+  .timeline { list-style: none; margin: 0; padding: 0; font-size: 13.5px; }
+  .timeline li { display: grid; grid-template-columns: 112px 1fr; gap: 10px; padding: 6px 0; border-top: 1px solid var(--line-2); }
+  .timeline li:first-child { border-top: 0; }
+  .timeline .t { color: var(--graphite); font-variant-numeric: tabular-nums; }
+  .d-foot { display: flex; gap: 8px; margin-top: 18px; flex-wrap: wrap; }
+
+  .zoom { position: fixed; inset: 0; background: rgba(3,7,8,.9); z-index: 60; display: flex; align-items: center; justify-content: center; padding: 12px; cursor: zoom-out; }
+  .zoom img { max-width: 100%; max-height: 100%; }
+
+  /* ---------- Scan ---------- */
+  .scan-wrap { max-width: 880px; }
+  .pick-row { display: grid; grid-template-columns: 1.4fr 1fr; gap: 14px; }
+  .pick input, .cam-btn input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .pick-side { display: flex; flex-direction: column; gap: 8px; }
+  .cam-btn { position: relative; cursor: pointer; width: 100%; }
+  .cam-btn:focus-within { outline: 2px solid var(--signal); outline-offset: 2px; }
+  .pick-box {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center;
+    min-height: 170px; border: 2px dashed #c3c7cc; border-radius: var(--r-lg); padding: 12px; cursor: pointer;
+    background: var(--surface); overflow: hidden; position: relative;
+  }
+  .pick-box:hover { border-color: var(--signal); }
+  .pick-box svg { width: 30px; height: 30px; color: var(--graphite); }
+  .pick-box img { max-width: 100%; max-height: 220px; border-radius: 6px; }
+  /* v0.4.3: several photos picked */
+  .pick-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 100%; }
+  .pick-grid img { width: 100%; height: 72px; object-fit: cover; border-radius: 5px; max-height: none; }
+  .pick-side.off { opacity: .45; }
+  .pick-side.off .pick-box, .pick-side.off .cam-btn { cursor: not-allowed; }
+  .pick input:disabled + .pick-box { cursor: not-allowed; }
+  .scan-group-label { font-family: 'Saira', sans-serif; font-weight: 600; font-size: 13px; letter-spacing: .04em; text-transform: uppercase; color: var(--graphite); margin: 18px 0 8px; }
+  .pick-label { font-family: var(--display); font-stretch: 87.5%; font-weight: 600; font-size: 17px; }
+  .pick-sub { color: var(--graphite); font-size: 13.5px; }
+  .pick input:focus-visible + .pick-box { outline: 2px solid var(--signal); }
+  .actions { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; align-items: center; }
+  .tips { margin: 14px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--graphite); font-size: 13.5px; }
+
+  /* Review card (scan results, review queue, edit) */
+  .rcard { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); margin-bottom: 18px; overflow: hidden; }
+  .rcard-head { display: flex; align-items: center; gap: 8px; padding: 12px 18px; border-bottom: 1px solid var(--line-2); flex-wrap: wrap; }
+  .rcard-head .id { color: var(--graphite); font-size: 13px; }
+  .rcard-body { display: grid; grid-template-columns: 1fr; gap: 18px; padding: 18px; }
+  @media (min-width: 760px) { .rcard-body { grid-template-columns: 290px 1fr; } }
+  .drawer .rcard-body { grid-template-columns: 1fr; }
+  .imgs { display: flex; flex-direction: column; gap: 8px; }
+  .imgs img { width: 100%; max-height: 340px; object-fit: contain; border-radius: 8px; border: 1px solid var(--line-2); background: #f4f5f6; cursor: zoom-in; }
+  .imgs .img-ph { height: 150px; border-radius: 8px; border: 1px dashed var(--line); display: grid; place-items: center; color: var(--graphite); font-size: 13px; }
+  .img-tools { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .img-status { font-size: 12.5px; color: var(--graphite); }
+  .img-status:empty { display: none; }
+  .note { font-size: 13px; padding: 8px 10px; border-radius: 8px; background: var(--amber-wash); color: var(--amber); }
+  .dup { font-size: 13.5px; padding: 10px 12px; border-radius: 8px; background: var(--blue-wash); color: var(--blue); }
+  .dup label { display: block; margin-top: 4px; cursor: pointer; }
+  .fields { display: grid; grid-template-columns: 1fr; gap: 10px 12px; }
+  @media (min-width: 540px) { .fields { grid-template-columns: 1fr 1fr; } }
+  .field { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+  .field.wide { grid-column: 1 / -1; }
+  .field label { font-size: 12.5px; color: var(--ink-2); font-weight: 600; }
+  .field.low input, .field.low textarea { border-color: #e59a2b; background: #fffaf2; }
+  .field.low label::after { content: " • check this"; color: var(--amber); font-weight: 600; }
+  .section-label { grid-column: 1 / -1; font-family: var(--display); font-stretch: 87.5%; font-size: 15px; font-weight: 600; color: var(--ink-2); margin-top: 6px; border-top: 1px solid var(--line-2); padding-top: 12px; }
+  .tagbox { display: flex; flex-wrap: wrap; gap: 6px; border: 1px solid var(--line); border-radius: var(--r); padding: 6px; background: var(--surface); }
+  .tagbox input { border: 0 !important; padding: 4px !important; flex: 1; min-width: 120px; outline: none; }
+  .rcard-foot { display: flex; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--line-2); flex-wrap: wrap; align-items: center; }
+  .rcard-foot .spacer { flex: 1; color: var(--graphite); font-size: 14px; }
+  .rcard.saved .rcard-body, .rcard.saved .rcard-foot { display: none; }
+  .saved-msg { color: var(--green); font-weight: 600; }
+
+  /* Review list */
+  .list { display: flex; flex-direction: column; gap: 8px; }
+  .row {
+    display: flex; gap: 12px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r);
+    padding: 11px 14px; cursor: pointer; text-align: left; width: 100%;
+  }
+  .row:hover { border-color: #b9bdc3; }
+  .row .main { flex: 1; min-width: 0; }
+  .row .name { font-weight: 600; }
+  .row .sub { color: var(--ink-2); font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row .meta { color: var(--graphite); font-size: 12.5px; }
+
+  /* ---------- Duplicates ---------- */
+  .dgroup { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 16px 18px; margin-bottom: 16px; }
+  .dgroup-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .dgroup-head .spacer { flex: 1; }
+  .dcols { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+  .dcol { border: 1px solid var(--line); border-radius: var(--r); padding: 12px; cursor: pointer; position: relative; }
+  .dcol.keep { border-color: var(--carbon); box-shadow: inset 0 0 0 1px var(--carbon); }
+  .dcol .keepmark { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; margin-bottom: 8px; }
+  .dcol .kv { grid-template-columns: 74px 1fr; font-size: 13.5px; }
+  .dcol .same { background: var(--blue-wash); border-radius: 3px; }
+
+  /* ---------- Settings ---------- */
+  .set-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 18px; align-items: start; }
+  table.users { width: 100%; border-collapse: collapse; font-size: 14px; }
+  table.users td, table.users th { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line-2); }
+  table.users th { font-size: 12.5px; color: var(--graphite); font-weight: 600; }
+  .adduser { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-top: 14px; align-items: end; }
+  .adduser .s3 { grid-column: span 3; }
+  .adduser .s2 { grid-column: span 2; }
+  .listedit { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .inline-add { display: flex; gap: 8px; }
+  .info-list { margin: 0; }
+  .progress { height: 8px; background: #eceef0; border-radius: 8px; overflow: hidden; margin-top: 10px; }
+  .progress span { display: block; height: 100%; background: var(--signal); width: 0; transition: width .2s; }
+
+  /* ---------- More (mobile) ---------- */
+  .more-list { display: flex; flex-direction: column; gap: 8px; }
+
+  /* ---------- Toast ---------- */
+  .toast {
+    position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); background: var(--carbon); color: #fff; padding: 10px 16px;
+    border-radius: var(--r); font-size: 14px; z-index: 70; box-shadow: var(--lift); max-width: calc(100% - 32px);
+  }
+
+  /* ---------- Small screens ---------- */
+  @media (max-width: 1100px) {
+    .home-grid, .set-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 860px) {
+    .rail { display: none; }
+    .mbar {
+      display: flex; align-items: center; gap: 10px; position: sticky; top: 0; z-index: 20; background: var(--carbon); color: #fff;
+      padding: 10px 16px;
+    }
+    .mbar img { width: 104px; height: auto; display: block; }
+    .mbar .product { font-family: var(--display); font-stretch: 87.5%; font-weight: 600; color: var(--graphite-2); font-size: 15px; }
+    .mbar .spacer { flex: 1; }
+    .tabbar {
+      display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+      background: var(--carbon); padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    }
+    .tabbar button { background: none; border: 0; color: #b9bcc1; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11.5px; padding: 4px 0; cursor: pointer; position: relative; }
+    .tabbar button svg { width: 22px; height: 22px; }
+    .tabbar button.active { color: #fff; }
+    .tabbar button.scan { color: #fff; }
+    .tabbar button.scan .disc { background: var(--signal); width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; margin-top: -20px; box-shadow: 0 0 0 4px var(--carbon); }
+    .tabbar .badge { position: absolute; top: 0; left: calc(50% + 6px); font-size: 11px; line-height: 17px; padding: 0 5px; }
+    main { margin-left: 0; padding: 18px 16px 100px; }
+    h1 { font-size: 26px; }
+    .network { font-size: 26px; margin-bottom: 20px; }
+    .rack-wrap { margin: 0 -16px 22px; padding: 0 16px; }
+    .rack .ccard { width: 196px; }
+    .wall { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 18px 14px; }
+    .split { grid-template-columns: 1fr; }
+    .pick-row { grid-template-columns: 1fr; }
+    .adduser { grid-template-columns: 1fr 1fr; }
+    .adduser .s3, .adduser .s2 { grid-column: span 1; }
+    .adduser .btn { grid-column: 1 / -1; }
+    .filter-toggle { display: inline-flex; }
+    .toolbar { display: none; }
+    .toolbar.open { display: grid; grid-template-columns: 1fr 1fr; }
+    .toolbar.open select { max-width: none; width: 100%; }
+    .resultbar .btn:not(.filter-toggle) { padding: 5px 9px; }
+    .toast { bottom: 92px; }
+    .table-wrap { max-height: none; }
+  }
+  @media (max-width: 480px) {
+    .kv { grid-template-columns: 1fr; gap: 0; }
+    .kv dt { margin-top: 8px; font-size: 13px; }
+    .fu { grid-template-columns: 76px 1fr auto; }
+    .fu-form { grid-template-columns: 1fr; }
+    .timeline li { grid-template-columns: 1fr; gap: 0; }
+    .d-body { padding: 14px 14px 30px; }
+  }
+</style>
+</head>
+<body>
+  <div id="login" class="login" hidden>
+    <div class="login-box">
+      <div class="login-brand">Rolodex <span>Spectronik / Area65</span></div>
+      <h1>Sign in</h1>
+      <p class="hint">Pick your name and enter your 6-digit PIN.</p>
+      <div id="lgBody"></div>
+      <div class="login-ver" id="lgVer"></div>
+    </div>
+  </div>
+  <!-- Icons -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-home" viewBox="0 0 24 24"><path d="M3.5 10.5 12 3.5l8.5 7V20H15v-5.5H9V20H3.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+      <symbol id="i-people" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="9" cy="8" r="3.4"/><path d="M2.8 19.5c.8-3.4 3.2-5.3 6.2-5.3s5.4 1.9 6.2 5.3"/><circle cx="17.2" cy="9" r="2.5"/><path d="M16.8 14.3c2.4.2 4 1.9 4.6 5.2"/></g></symbol>
+      <symbol id="i-scan" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3.5 8h3.2l1.8-2.8h7l1.8 2.8h3.2v11h-17z"/><circle cx="12" cy="13.3" r="3.5"/></g></symbol>
+      <symbol id="i-review" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3.5 13.5 6.5 5h11l3 8.5V19h-17z"/><path d="M3.5 13.5h5l1.4 2.4h4.2l1.4-2.4h5"/></g></symbol>
+      <symbol id="i-dupes" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="8.5" y="8.5" width="12" height="12" rx="2"/><path d="M15.5 8.5V5a1.5 1.5 0 0 0-1.5-1.5H5A1.5 1.5 0 0 0 3.5 5v9A1.5 1.5 0 0 0 5 15.5h3.5"/></g></symbol>
+      <symbol id="i-settings" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6.5h9M18 6.5h2M4 12h3M11 12h9M4 17.5h11M19 17.5h1"/><circle cx="15.5" cy="6.5" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17.5" r="2"/></g></symbol>
+      <symbol id="i-more" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></g></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.3"/><path d="m15.3 15.3 5 5"/></g></symbol>
+      <symbol id="i-mail" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3.5" y="5.5" width="17" height="13" rx="1.5"/><path d="m4 6.5 8 6.5 8-6.5"/></g></symbol>
+      <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.5 3.8h3l1.5 4-2 1.3a10.5 10.5 0 0 0 5.9 5.9l1.3-2 4 1.5v3a1.8 1.8 0 0 1-1.9 1.8C11.4 18.8 5.2 12.6 4.7 5.7a1.8 1.8 0 0 1 1.8-1.9z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+      <symbol id="i-chat" viewBox="0 0 24 24"><path d="M12 3.8a8.2 8.2 0 0 0-7 12.4L4 20.2l4.1-1a8.2 8.2 0 1 0 3.9-15.4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="1.8"/><path d="M15.5 8.5V5.3a1.3 1.3 0 0 0-1.3-1.3H5.3A1.3 1.3 0 0 0 4 5.3v8.9a1.3 1.3 0 0 0 1.3 1.3h3.2"/></g></symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+      <symbol id="i-edit" viewBox="0 0 24 24"><path d="m14.5 5.5 4 4L9 19H5v-4zM12.8 7.2l4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+      <symbol id="i-cards" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="4.5" width="7.5" height="6" rx="1"/><rect x="13" y="4.5" width="7.5" height="6" rx="1"/><rect x="3.5" y="13.5" width="7.5" height="6" rx="1"/><rect x="13" y="13.5" width="7.5" height="6" rx="1"/></g></symbol>
+      <symbol id="i-rows" viewBox="0 0 24 24"><path d="M4 6h16M4 10.7h16M4 15.3h16M4 20h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    </defs>
+  </svg>
+
+  <div class="shell">
+    <aside class="rail" aria-label="Main">
+      <div class="rail-brand">
+        <img src="data:image/png;base64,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" alt="Area65">
+        <div class="product">Rolodex</div>
+      </div>
+      <button class="scan-cta" data-view="scan" type="button"><svg><use href="#i-scan"/></svg>Scan cards</button>
+      <nav class="rail-nav">
+        <button class="nav-item" data-view="home" type="button"><svg><use href="#i-home"/></svg>Home</button>
+        <button class="nav-item" data-view="people" type="button"><svg><use href="#i-people"/></svg>People <span class="count" id="peopleCount"></span></button>
+        <button class="nav-item" data-view="review" type="button"><svg><use href="#i-review"/></svg>To review <span class="badge" id="reviewBadge" hidden>0</span></button>
+        <button class="nav-item" data-view="dupes" type="button"><svg><use href="#i-dupes"/></svg>Duplicates</button>
+        <button class="nav-item" data-view="settings" type="button" data-admin hidden><svg><use href="#i-settings"/></svg>Settings</button>
+      </nav>
+      <div class="rail-foot">
+        <div class="me" id="me"></div>
+        <div>Spectronik &amp; Area65 contacts</div>
+        <div class="num" id="versionLabel">v0.5.0</div>
+        <button class="link-btn signout" id="logoutBtn" type="button">Sign out</button>
+      </div>
+    </aside>
+
+    <header class="mbar">
+      <img src="data:image/png;base64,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" alt="Area65">
+      <span class="product">Rolodex</span>
+      <span class="spacer"></span>
+      <button class="icon-btn" id="mSearch" type="button" aria-label="Search people"><svg><use href="#i-search"/></svg></button>
+    </header>
+
+    <main id="main">
+      <div id="banner" class="banner" hidden></div>
+
+      <!-- HOME -->
+      <section id="view-home" class="view" hidden></section>
+
+      <!-- PEOPLE -->
+      <section id="view-people" class="view" hidden>
+        <div class="view-head">
+          <h1>People</h1>
+          <span class="spacer"></span>
+          <div class="seg" role="group" aria-label="View">
+            <button type="button" id="modeCards" class="on" aria-pressed="true"><svg width="16" height="16" style="vertical-align:-3px"><use href="#i-cards"/></svg> Cards</button>
+            <button type="button" id="modeTable" aria-pressed="false"><svg width="16" height="16" style="vertical-align:-3px"><use href="#i-rows"/></svg> Table</button>
+          </div>
+        </div>
+        <label class="searchbar">
+          <svg><use href="#i-search"/></svg>
+          <input type="search" id="searchBox" placeholder="Search name, company, email, notes, event…" autocomplete="off" aria-label="Search people">
+          <kbd>/</kbd>
+        </label>
+        <div class="toolbar" id="peopleTools">
+          <select id="fCountry" aria-label="Country"><option value="">All countries</option></select>
+          <select id="fType" aria-label="Type"><option value="">All types</option></select>
+          <select id="fTag" aria-label="Tag"><option value="">All tags</option></select>
+          <select id="fEvent" aria-label="Where we met"><option value="">All events</option></select>
+          <select id="fOrg" aria-label="Entered by team"><option value="">Spectronik + Area65</option></select>
+          <select id="fStatus" aria-label="Status">
+            <option value="">Any status</option>
+            <option>Complete</option>
+            <option>Needs context</option>
+            <option value="followup">Has a follow-up</option>
+          </select>
+          <select id="fSort" aria-label="Sort">
+            <option value="newest">Newest first</option>
+            <option value="name">Name A–Z</option>
+            <option value="company">Company A–Z</option>
+            <option value="country">Country A–Z</option>
+          </select>
+          <button class="link-btn" id="clearFilters" type="button" hidden>Clear filters</button>
+        </div>
+        <div class="resultbar">
+          <span class="count num" id="resultCount"></span>
+          <button class="btn small filter-toggle" id="filterToggle" type="button" aria-expanded="false" aria-controls="peopleTools">Filters</button>
+          <span class="spacer"></span>
+          <button class="btn small" id="copyEmailsBtn" type="button"><svg><use href="#i-mail"/></svg>Copy emails</button>
+          <button class="btn small" id="csvBtn" type="button">Download CSV</button>
+          <button class="btn small" id="vcfBtn" type="button">Download vCard</button>
+        </div>
+        <div id="exportOut" class="export-out" hidden></div>
+        <div id="peopleOut"></div>
+      </section>
+
+      <!-- SCAN -->
+      <section id="view-scan" class="view scan-wrap" hidden>
+        <div class="view-head"><div><h1>Scan cards</h1><p class="hint">One photo can hold several cards, and you can choose several photos at once. Each card is cropped, read and kept as a draft until you save it.</p></div></div>
+        <div class="panel" id="scanPicker">
+          <div class="pick-row">
+            <div class="pick-side">
+              <label class="pick">
+                <input type="file" id="frontInput" accept="image/*" multiple>
+                <span class="pick-box" id="frontBox"><svg><use href="#i-scan"/></svg><span class="pick-label">Front photo(s)</span><span class="pick-sub">Tap to choose one or more photos</span></span>
+              </label>
+              <label class="btn small cam-btn"><input type="file" id="frontCam" accept="image/*" capture="environment"><svg><use href="#i-scan"/></svg>Take photo with camera</label>
+            </div>
+            <div class="pick-side" id="backSide">
+              <label class="pick">
+                <input type="file" id="backInput" accept="image/*">
+                <span class="pick-box" id="backBox"><svg><use href="#i-scan"/></svg><span class="pick-label">Back photo</span><span class="pick-sub">Optional, same cards in the same order</span></span>
+              </label>
+              <label class="btn small cam-btn"><input type="file" id="backCam" accept="image/*" capture="environment"><svg><use href="#i-scan"/></svg>Take photo with camera</label>
+            </div>
+          </div>
+          <ul class="tips"><li>Lay cards flat, not overlapping</li><li>Good light, no glare</li><li>Up to about 10 cards per photo</li><li>Up to 10 photos at a time: they are read one after the other</li></ul>
+          <div class="actions">
+            <button class="btn primary" id="readBtn" type="button" disabled>Read cards</button>
+            <button class="btn" id="clearBtn" type="button" hidden>Clear</button>
+          </div>
+          <div id="scanStatus" class="status" hidden></div>
+        </div>
+        <div id="scanResults"></div>
+      </section>
+
+      <!-- REVIEW -->
+      <section id="view-review" class="view" hidden>
+        <div class="view-head"><div><h1>To review</h1><p class="hint">Drafts not saved yet, and saved cards still missing a type, tags or event.</p></div></div>
+        <div id="queueList" class="list"></div>
+        <div id="queueEditor" style="margin-top:18px"></div>
+      </section>
+
+      <!-- DUPLICATES -->
+      <section id="view-dupes" class="view" hidden>
+        <div class="view-head"><div><h1>Duplicates</h1><p class="hint">People saved more than once: same email, same mobile number, or same name at the same company. Pick the record to keep (its ID, tags, events and notes stay); the others are merged into it and archived. The card details come from the newest scan; older values are kept in Notes.</p></div></div>
+        <div id="dupesOut"></div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section id="view-settings" class="view" hidden>
+        <div class="view-head"><div><h1>Settings</h1><p class="hint">Only admins see this page.</p></div></div>
+        <div id="settingsOut"></div>
+      </section>
+
+      <!-- MORE (phones) -->
+      <section id="view-more" class="view" hidden>
+        <div class="view-head"><h1>More</h1></div>
+        <div class="more-list">
+          <button class="row" type="button" data-view="dupes"><div class="main"><div class="name">Duplicates</div><div class="sub">Merge people saved more than once</div></div></button>
+          <button class="row" type="button" data-view="settings" data-admin hidden><div class="main"><div class="name">Settings</div><div class="sub">Users, types, tags</div></div></button>
+          <button class="row" type="button" id="logoutBtnM"><div class="main"><div class="name">Sign out</div><div class="sub">Back to the login screen</div></div></button>
+        </div>
+        <p class="hint" id="moreFoot" style="margin-top:18px"></p>
+      </section>
+    </main>
+
+    <nav class="tabbar" aria-label="Main">
+      <button type="button" data-view="home"><svg><use href="#i-home"/></svg>Home</button>
+      <button type="button" data-view="people"><svg><use href="#i-people"/></svg>People</button>
+      <button type="button" data-view="scan" class="scan"><span class="disc"><svg><use href="#i-scan"/></svg></span>Scan</button>
+      <button type="button" data-view="review"><svg><use href="#i-review"/></svg>Review<span class="badge" id="reviewBadgeM" hidden>0</span></button>
+      <button type="button" data-view="more"><svg><use href="#i-more"/></svg>More</button>
+    </nav>
+  </div>
+
+  <div id="drawer" class="drawer" hidden>
+    <div class="drawer-scrim" id="drawerScrim"></div>
+    <aside class="drawer-panel" id="drawerPanel" role="dialog" aria-modal="true" aria-label="Contact"></aside>
+  </div>
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <script>
+/* ===== GitHub-hosted copy of the Rolodex =====
+   This page talks to the Rolodex Apps Script web app by HTTPS POST (doPost in Code.gs).
+   If the Apps Script deployment URL ever changes, paste the new /exec URL here. */
+window.ROLODEX_API_URL = 'https://script.google.com/macros/s/AKfycbyermQS9rXgMrw2X8cxAOpxhIb8cLEwwrsqyUuv3ILpMdGGNiDjM9UV4rJGPCGAGxAGVw/exec';
+(function () {
+  if (typeof google !== 'undefined' && google.script && google.script.run) return;
+  var url = window.ROLODEX_API_URL;
+  function make(ok, bad) {
+    return new Proxy({}, {
+      get: function (_, name) {
+        if (name === 'withSuccessHandler') return function (f) { return make(f, bad); };
+        if (name === 'withFailureHandler') return function (f) { return make(ok, f); };
+        if (name === 'withUserObject') return function () { return make(ok, bad); };
+        return function () {
+          var args = Array.prototype.slice.call(arguments);
+          fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ fn: name, args: args }), redirect: 'follow', credentials: 'omit' })
+            .then(function (r) { if (!r.ok) throw new Error('Server error ' + r.status); return r.text(); })
+            .then(function (t) { if (ok) ok(t); })
+            .catch(function (e) { if (bad) bad(new Error('Cannot reach the Rolodex server (' + e.message + '). Check your internet connection.')); });
+        };
+      }
+    });
+  }
+  window.google = { script: {
+    run: make(null, null),
+    history: {
+      push: function (state, q, hash) { try { history.pushState(state, '', '#' + hash); } catch (e) { } },
+      setChangeHandler: function (fn) { window.addEventListener('popstate', function (e) { fn({ state: e.state, location: { hash: location.hash.replace(/^#/, '') } }); }); }
+    }
+  } };
+})();
+</script>
+<script>
+(function () {
+  'use strict';
+
+  // ------------------------------------------------------------------
+  // Settings
+  // ------------------------------------------------------------------
+  var AI_MAX_EDGE = 2000;      // photo sent to the AI and kept as the original
+  var AI_MAX_BYTES = 1400000;  // ~1.4 MB ceiling for that photo
+  var CARD_MAX_EDGE = 1200;    // each cropped card image
+  var CARD_MAX_BYTES = 450000;
+  var SRC_MAX_EDGE = 4000;     // full-resolution copy kept in memory for cropping
+  var CROP_MARGIN = 0.03;      // 3% margin around each card
+  var DETAIL_READ = true;      // re-read each card of a multi-card photo on its own
+  var THUMB_EDGE = 360;        // thumbnail for the card wall
+  var THUMB_MAX_CHARS = 46000; // must fit in one spreadsheet cell
+  var PAGE = 60;               // cards shown per "Show more"
+
+  var LABELS = {
+    Full_Name: 'Full name', Name_Local_Script: 'Name (local script)', Name_Prefix_Suffix: 'Title / suffix (Dr, Ph.D.)',
+    Job_Title: 'Job title', Department: 'Department', Company: 'Company',
+    Email: 'Email', Phone_Mobile: 'Mobile', Phone_Office: 'Office phone', Fax: 'Fax', Website: 'Website',
+    Address: 'Address', City: 'City', Country: 'Country', Other_Text: 'Other text on card',
+    Type: 'Type', Tags: 'Tags', Event_Met: 'Where we met', Notes: 'Notes', Follow_Up: 'Follow-up'
+  };
+  var WIDE = { Address: 1, Other_Text: 1, Notes: 1 };
+  var TEXTAREA = { Address: 1, Other_Text: 1, Notes: 1 };
+  var ACTIONS = {
+    scan: 'Scanned', save: 'Saved', edit: 'Edited', merge: 'Merged', discard: 'Discarded', archive: 'Archived',
+    image_front: 'Front image saved', image_back: 'Back image saved', detail_read: 'Read in detail',
+    follow_up_set: 'Follow-up set', follow_up_done: 'Follow-up done', follow_up_cleared: 'Follow-up cleared'
+  };
+
+  var state = {
+    boot: null,
+    view: 'home',
+    contacts: [],
+    byId: {},
+    loaded: false,
+    loading: null,
+    filtered: [],
+    shown: PAGE,
+    mode: 'cards',
+    sortKey: 'newest', sortDir: 1,
+    thumbs: {},          // id -> data URL ('' = none)
+    scan: { files: [], backFile: null, busy: false }
+  };
+
+  // ------------------------------------------------------------------
+  // Small helpers
+  // ------------------------------------------------------------------
+  function $(id) { return document.getElementById(id); }
+
+  function el(tag, attrs) {
+    var node = document.createElement(tag);
+    if (attrs) {
+      Object.keys(attrs).forEach(function (k) {
+        var v = attrs[k];
+        if (v == null || v === false) return;
+        if (k === 'text') node.textContent = v;
+        else if (k === 'class') node.className = v;
+        else if (k.indexOf('on') === 0 && typeof v === 'function') node.addEventListener(k.slice(2), v);
+        else node.setAttribute(k, v === true ? '' : v);
+      });
+    }
+    for (var i = 2; i < arguments.length; i++) {
+      var c = arguments[i];
+      if (c == null || c === false) continue;
+      if (Array.isArray(c)) c.forEach(function (x) { if (x) node.appendChild(typeof x === 'string' ? document.createTextNode(x) : x); });
+      else node.appendChild(typeof c === 'string' ? document.createTextNode(c) : c);
+    }
+    return node;
+  }
+
+  function icon(name, size) {
+    var ns = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(ns, 'svg');
+    if (size) { svg.setAttribute('width', size); svg.setAttribute('height', size); }
+    svg.setAttribute('aria-hidden', 'true');
+    var use = document.createElementNS(ns, 'use');
+    use.setAttribute('href', '#i-' + name);
+    svg.appendChild(use);
+    return svg;
+  }
+
+  function clear(node) { while (node.firstChild) node.removeChild(node.firstChild); }
+
+  /** v0.5.0: session token in sessionStorage (cleared when the tab is closed) */
+  var TOKEN_KEY = 'rolodex_token';
+  function store(k, v) {
+    try {
+      if (v === undefined) return sessionStorage.getItem(k);
+      if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v);
+    } catch (e) { return null; }
+  }
+
+  /** One of the three public server functions (loginOptions, login, api), as a Promise of parsed JSON */
+  function gs(fn) {
+    var args = Array.prototype.slice.call(arguments, 1);
+    return new Promise(function (resolve, reject) {
+      var r = google.script.run
+        .withSuccessHandler(function (text) { try { resolve(JSON.parse(text)); } catch (e) { reject(new Error('Unexpected answer from the server.')); } })
+        .withFailureHandler(function (err) { reject(err instanceof Error ? err : new Error(String(err && err.message || err))); });
+      r[fn].apply(r, args);
+    });
+  }
+
+  /** run('apiX', a, b) -> api({ token, action: 'apiX', data: { args: [a, b] } }) */
+  function run(fn) {
+    var args = Array.prototype.slice.call(arguments, 1);
+    return gs('api', JSON.stringify({ token: store(TOKEN_KEY), action: fn, data: { args: args } })).then(function (r) {
+      if (!r.ok) {
+        if (r.error === 'SESSION_EXPIRED') { logout(true); throw new Error('Session expired. Please sign in again.'); }
+        throw new Error(r.error);
+      }
+      return r.data;
+    });
+  }
+
+  /** v0.4.6: like run(), but gives up after `ms` (a call can hang forever when the connection drops). */
+  function runTimed(ms, fn) {
+    var args = Array.prototype.slice.call(arguments, 1);
+    return new Promise(function (resolve, reject) {
+      var done = false;
+      var t = setTimeout(function () {
+        if (done) return;
+        done = true;
+        reject(new Error('No answer from the server after ' + Math.round(ms / 1000) + ' seconds (connection lost?).'));
+      }, ms);
+      run.apply(null, args).then(function (r) { if (!done) { done = true; clearTimeout(t); resolve(r); } },
+        function (e) { if (!done) { done = true; clearTimeout(t); reject(e); } });
+    });
+  }
+
+  function logEvent(action, details) { run('apiLogEvent', action, details).catch(function () {}); }
+
+  /** Runs promise-returning jobs, at most `limit` at a time. */
+  function runLimited(jobs, limit) {
+    var i = 0;
+    function next() {
+      if (i >= jobs.length) return Promise.resolve();
+      var job = jobs[i++];
+      return job().then(next, next);
+    }
+    var starters = [];
+    for (var k = 0; k < Math.min(limit, jobs.length); k++) starters.push(next());
+    return Promise.all(starters);
+  }
+
+  function errMsg(e) { return (e && e.message) ? e.message : String(e); }
+
+  function banner(msg, isError) {
+    var b = $('banner');
+    if (!msg) { b.hidden = true; return; }
+    b.textContent = msg;
+    b.className = 'banner' + (isError ? ' error' : '');
+    b.hidden = false;
+    window.scrollTo(0, 0);
+  }
+
+  var toastTimer;
+  function toast(msg) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.hidden = true; }, 2600);
+  }
+
+  function setStatus(node, msg, busy) {
+    clear(node);
+    if (!msg) { node.hidden = true; return; }
+    if (busy) node.appendChild(el('span', { class: 'spinner' }));
+    node.appendChild(el('span', { text: msg }));
+    node.hidden = false;
+  }
+
+  function splitList(s) {
+    return String(s || '').split(/\s*;\s*|\s*,\s*/).map(function (t) { return t.trim(); }).filter(Boolean);
+  }
+
+  function countryOf(c) { return String(c.Country || '').replace(/\s*\(inferred\)\s*/i, '').trim(); }
+  function day(s) { return String(s || '').slice(0, 10); }
+
+  function daysBetween(a, b) {
+    var pa = a.split('-'), pb = b.split('-');
+    return Math.round((new Date(pb[0], pb[1] - 1, pb[2]) - new Date(pa[0], pa[1] - 1, pa[2])) / 86400000);
+  }
+
+  function prettyDate(ymd) {
+    if (!ymd) return '';
+    var p = ymd.split('-');
+    var m = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][Number(p[1]) - 1];
+    return Number(p[2]) + ' ' + m + (p[0] !== (state.boot && state.boot.today || '').slice(0, 4) ? ' ' + p[0] : '');
+  }
+
+  function personName(email) {
+    var e = String(email || '').toLowerCase();
+    var p = (state.boot && state.boot.people || []).filter(function (x) { return x.email === e; })[0];
+    return p && p.name ? p.name : e;
+  }
+
+  function copyText(text, label) {
+    function ok() { toast((label || 'Text') + ' copied'); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(ok).catch(function () { fallback(); });
+    } else fallback();
+    function fallback() {
+      var ta = el('textarea', { style: 'position:fixed;opacity:0' });
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      try { if (document.execCommand('copy')) ok(); } catch (e) { /* ignore */ }
+      document.body.removeChild(ta);
+    }
+  }
+
+  // ------------------------------------------------------------------
+  // Images: load, compress, crop, rotate, thumbnails (all on the device)
+  // ------------------------------------------------------------------
+  function loadImage(file) {
+    if (window.createImageBitmap) {
+      return createImageBitmap(file, { imageOrientation: 'from-image' })
+        .catch(function () { return createImageBitmap(file); })
+        .catch(function () { return loadViaImg(file); })
+        .then(limitSource);
+    }
+    return loadViaImg(file).then(limitSource);
+  }
+
+  function loadViaImg(file) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () { resolve(img); };
+      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error('This file could not be opened as an image. Try a JPEG or PNG photo.')); };
+      img.src = url;
+    });
+  }
+
+  function loadDataUrl(src) {
+    return new Promise(function (resolve, reject) {
+      var img = new Image();
+      img.onload = function () { resolve(img); };
+      img.onerror = function () { reject(new Error('Could not open this image.')); };
+      img.src = src;
+    });
+  }
+
+  function dims(src) { return { w: src.naturalWidth || src.width, h: src.naturalHeight || src.height }; }
+
+  function limitSource(src) {
+    var d = dims(src);
+    var scale = Math.min(1, SRC_MAX_EDGE / Math.max(d.w, d.h));
+    if (scale >= 1) return src;
+    var c = document.createElement('canvas');
+    c.width = Math.round(d.w * scale);
+    c.height = Math.round(d.h * scale);
+    c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+    return c;
+  }
+
+  /** Draws (part of) src into a JPEG. crop = {sx, sy, sw, sh}, rotation = 0|90|180|270 clockwise. */
+  function toJpeg(src, maxEdge, maxBytes, crop, rotation) {
+    var d = dims(src);
+    crop = crop || { sx: 0, sy: 0, sw: d.w, sh: d.h };
+    rotation = rotation || 0;
+    var edge = maxEdge, q = 0.85, out;
+    for (var attempt = 0; attempt < 8; attempt++) {
+      var scale = Math.min(1, edge / Math.max(crop.sw, crop.sh));
+      var w = Math.max(1, Math.round(crop.sw * scale));
+      var h = Math.max(1, Math.round(crop.sh * scale));
+      var turned = rotation === 90 || rotation === 270;
+      var c = document.createElement('canvas');
+      c.width = turned ? h : w;
+      c.height = turned ? w : h;
+      var ctx = c.getContext('2d');
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.save();
+      ctx.translate(c.width / 2, c.height / 2);
+      ctx.rotate(rotation * Math.PI / 180);
+      ctx.drawImage(src, crop.sx, crop.sy, crop.sw, crop.sh, -w / 2, -h / 2, w, h);
+      ctx.restore();
+      var dataUrl = c.toDataURL('image/jpeg', q);
+      var b64 = dataUrl.slice(dataUrl.indexOf(',') + 1);
+      out = { dataUrl: dataUrl, b64: b64, w: c.width, h: c.height };
+      if (b64.length * 0.75 <= maxBytes) break;
+      if (q > 0.62) q -= 0.08; else edge = Math.round(edge * 0.85);
+    }
+    return out;
+  }
+
+  /** Small JPEG data URL for the card wall (fits in one spreadsheet cell). */
+  function makeThumb(dataUrl) {
+    return loadDataUrl(dataUrl).then(function (img) {
+      var edge = THUMB_EDGE, q = 0.72, url = '';
+      for (var i = 0; i < 8; i++) {
+        var d = dims(img), s = Math.min(1, edge / Math.max(d.w, d.h));
+        var c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(d.w * s)); c.height = Math.max(1, Math.round(d.h * s));
+        var ctx = c.getContext('2d');
+        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, c.width, c.height);
+        ctx.drawImage(img, 0, 0, c.width, c.height);
+        url = c.toDataURL('image/jpeg', q);
+        if (url.length <= THUMB_MAX_CHARS) return url;
+        if (q > 0.5) q -= 0.08; else edge = Math.round(edge * 0.85);
+      }
+      return url.length <= THUMB_MAX_CHARS ? url : '';
+    });
+  }
+
+  function boxToCrop(src, box) {
+    var d = dims(src);
+    var y0 = box[0] / 1000 * d.h, x0 = box[1] / 1000 * d.w, y1 = box[2] / 1000 * d.h, x1 = box[3] / 1000 * d.w;
+    var mx = (x1 - x0) * CROP_MARGIN, my = (y1 - y0) * CROP_MARGIN;
+    x0 = Math.max(0, x0 - mx); y0 = Math.max(0, y0 - my);
+    x1 = Math.min(d.w, x1 + mx); y1 = Math.min(d.h, y1 + my);
+    if (x1 - x0 < 20 || y1 - y0 < 20) return null;
+    return { sx: x0, sy: y0, sw: x1 - x0, sh: y1 - y0 };
+  }
+
+  function rotateDataUrl(dataUrl, deg) {
+    return loadDataUrl(dataUrl).then(function (img) { return toJpeg(img, CARD_MAX_EDGE, CARD_MAX_BYTES, null, deg); });
+  }
+
+  function zoom(src) {
+    var z = el('div', { class: 'zoom', role: 'dialog', 'aria-label': 'Card image', onclick: function () { document.body.removeChild(z); } }, el('img', { src: src, alt: 'Card image' }));
+    document.body.appendChild(z);
+  }
+
+  // ------------------------------------------------------------------
+  // Thumbnails: fetched in small batches when a card scrolls into view
+  // ------------------------------------------------------------------
+  var thumbWaiting = {}, thumbQueue = [], thumbTimer = null, thumbObserver = null;
+
+  function faceFor(c) {
+    var face = el('div', { class: 'face' },
+      el('div', { class: 'typeset', 'aria-hidden': 'true' },
+        el('div', { class: 't-name', text: c.Full_Name || c.Company || '—' }),
+        el('div', { class: 't-role', text: c.Job_Title || '' }),
+        el('div', { class: 't-co', text: c.Full_Name ? (c.Company || '') : '' })));
+    if (c.Front_Image) {
+      face.setAttribute('data-thumb', c.Contact_ID);
+      var have = state.thumbs[c.Contact_ID];
+      if (have) setFaceImage(face, have, c);
+      else if (have !== '') watchThumb(face);
+    }
+    return face;
+  }
+
+  function setFaceImage(face, url, c) {
+    if (face.querySelector('img')) return;
+    face.appendChild(el('img', { src: url, alt: 'Business card of ' + (c.Full_Name || c.Company || ''), style: 'position:absolute;inset:0' }));
+  }
+
+  function watchThumb(face) {
+    if (!('IntersectionObserver' in window)) { queueThumb(face); return; }
+    if (!thumbObserver) {
+      thumbObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (e.isIntersecting) { thumbObserver.unobserve(e.target); queueThumb(e.target); }
+        });
+      }, { rootMargin: '300px' });
+    }
+    thumbObserver.observe(face);
+  }
+
+  function queueThumb(face) {
+    var id = face.getAttribute('data-thumb');
+    (thumbWaiting[id] = thumbWaiting[id] || []).push(face);
+    if (thumbQueue.indexOf(id) === -1) thumbQueue.push(id);
+    if (!thumbTimer) thumbTimer = setTimeout(flushThumbs, 120);
+  }
+
+  function flushThumbs() {
+    thumbTimer = null;
+    var ids = thumbQueue.splice(0, 40);
+    if (!ids.length) return;
+    run('apiGetThumbs', ids).then(function (map) {
+      ids.forEach(function (id) {
+        var url = map[id] || '';
+        state.thumbs[id] = url;
+        (thumbWaiting[id] || []).forEach(function (face) { if (url) setFaceImage(face, url, state.byId[id] || {}); });
+        delete thumbWaiting[id];
+      });
+    }).catch(function () { /* placeholders stay */ }).then(function () {
+      if (thumbQueue.length) thumbTimer = setTimeout(flushThumbs, 60);
+    });
+  }
+
+  function contactCard(c) {
+    return el('button', { type: 'button', class: 'ccard', onclick: function () { openContact(c.Contact_ID); } },
+      faceFor(c),
+      el('div', { class: 'cap' },
+        el('strong', { text: c.Full_Name || c.Company || '(no name)' }),
+        el('span', { text: c.Full_Name ? [c.Job_Title, c.Company].filter(Boolean).join(', ') : (c.Job_Title || '') }),
+        el('span', { text: [countryOf(c), c.Event_Met].filter(Boolean).join(' — ') })));
+  }
+
+  // ------------------------------------------------------------------
+  // Navigation
+  // ------------------------------------------------------------------
+  var VIEWS = ['home', 'people', 'scan', 'review', 'dupes', 'settings', 'more'];
+
+  function show(view, opts) {
+    if (view === 'settings' && !(state.boot && state.boot.isAdmin)) view = 'home';
+    if ((view === 'scan' || view === 'review') && state.boot && state.boot.canEdit === false) view = 'home';
+    state.view = view;
+    VIEWS.forEach(function (v) { var s = $('view-' + v); if (s) s.hidden = v !== view; });
+    Array.prototype.forEach.call(document.querySelectorAll('[data-view]'), function (b) {
+      if (b.classList.contains('nav-item') || b.parentNode.classList.contains('tabbar')) {
+        var on = b.getAttribute('data-view') === view || (view === 'dupes' || view === 'settings') && b.getAttribute('data-view') === 'more' && b.parentNode.classList.contains('tabbar');
+        b.classList.toggle('active', on);
+        if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+      }
+    });
+    banner('');
+    if (view === 'home') renderHome();
+    if (view === 'people') { ensureContacts().then(function () { fillFilterOptions(); applyFilters(); }); if (opts && opts.focus) setTimeout(function () { $('searchBox').focus(); }, 50); }
+    if (view === 'review') loadQueue();
+    if (view === 'dupes') loadDupes();
+    if (view === 'settings') loadSettings();
+    if (!(opts && opts.fromHistory)) { try { google.script.history.push({ v: view }, null, view); } catch (e) { /* not available */ } }
+    window.scrollTo(0, 0);
+  }
+
+  function setCounts(counts) {
+    if (!counts) return;
+    var n = (counts.pending || 0) + (counts.needsContext || 0);
+    ['reviewBadge', 'reviewBadgeM'].forEach(function (id) { $(id).textContent = n; $(id).hidden = n === 0; });
+  }
+
+  function refreshCounts() {
+    run('apiBootstrap').then(function (boot) {
+      state.boot.counts = boot.counts;
+      state.boot.tags = boot.tags;
+      state.boot.events = boot.events;
+      setCounts(boot.counts);
+    }).catch(function () { /* not critical */ });
+  }
+
+  // ------------------------------------------------------------------
+  // Contacts data
+  // ------------------------------------------------------------------
+  function ensureContacts(force) {
+    if (state.loaded && !force) return Promise.resolve(state.contacts);
+    if (state.loading && !force) return state.loading;
+    state.loading = run('apiGetContacts').then(function (rows) {
+      rows.forEach(prepContact);
+      state.contacts = rows;
+      state.byId = {};
+      rows.forEach(function (c) { state.byId[c.Contact_ID] = c; });
+      state.loaded = true;
+      state.loading = null;
+      $('peopleCount').textContent = rows.length || '';
+      return rows;
+    }).catch(function (e) { state.loading = null; throw e; });
+    return state.loading;
+  }
+
+  function prepContact(c) {
+    c._hay = Object.keys(c).filter(function (k) { return k.charAt(0) !== '_'; })
+      .map(function (k) { return c[k]; }).join(' ').toLowerCase();
+    c._country = countryOf(c);
+  }
+
+  function upsertContact(c) {
+    if (!c || !c.Contact_ID) return;
+    prepContact(c);
+    var i = state.contacts.findIndex(function (x) { return x.Contact_ID === c.Contact_ID; });
+    var saved = c.Status === 'Complete' || c.Status === 'Needs context';
+    if (i === -1 && saved) state.contacts.push(c);
+    else if (i !== -1 && saved) state.contacts[i] = c;
+    else if (i !== -1) state.contacts.splice(i, 1);
+    if (saved) state.byId[c.Contact_ID] = c; else delete state.byId[c.Contact_ID];
+    $('peopleCount').textContent = state.contacts.length || '';
+  }
+
+  function rerenderCurrent() {
+    if (state.view === 'people') applyFilters(true);
+    if (state.view === 'home') renderHome();
+  }
+
+  // ------------------------------------------------------------------
+  // HOME
+  // ------------------------------------------------------------------
+  function renderHome() {
+    var host = $('view-home');
+    if (!state.loaded || !state.boot) {
+      clear(host);
+      host.appendChild(el('div', { class: 'status' }, el('span', { class: 'spinner' }), el('span', { text: 'Loading the Rolodex…' })));
+      if (state.boot) ensureContacts().then(function () { if (state.view === 'home') renderHome(); }).catch(function (e) { clear(host); banner(errMsg(e), true); });
+      return;
+    }
+    clear(host);
+    var cs = state.contacts, boot = state.boot;
+    var hour = new Date().getHours();
+    var me = boot.user && (boot.user.name || boot.user.email);
+    host.appendChild(el('div', { class: 'hello', text: (hour < 11 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening') + (me ? ', ' + me.split(/[\s@]/)[0] : '') }));
+
+    if (!cs.length) {
+      host.appendChild(el('h1', { class: 'network', text: 'No one in the Rolodex yet.' }));
+      host.appendChild(el('div', { class: 'panel' }, el('p', { style: 'margin:0 0 12px', text: 'Scan the first business cards to start. One photo can hold several cards.' }),
+        el('button', { class: 'btn primary', type: 'button', text: 'Scan cards', onclick: function () { show('scan'); } })));
+      return;
+    }
+
+    var companies = {}, countries = {};
+    cs.forEach(function (c) {
+      if (c.Company) companies[c.Company.toLowerCase().replace(/[^a-z0-9]/g, '')] = 1;
+      if (c._country) countries[c._country] = (countries[c._country] || 0) + 1;
+    });
+    var nCo = Object.keys(companies).length, nCt = Object.keys(countries).length;
+    host.appendChild(el('h1', { class: 'network' },
+      el('b', { class: 'num', text: String(cs.length) }), cs.length === 1 ? ' person' : ' people',
+      ' at ', el('b', { class: 'num', text: String(nCo) }), nCo === 1 ? ' company' : ' companies',
+      ' in ', el('b', { class: 'num', text: String(nCt) }), nCt === 1 ? ' country' : ' countries'));
+
+    var pend = (boot.counts.pending || 0), needs = (boot.counts.needsContext || 0);
+    if (pend + needs) {
+      host.appendChild(el('div', { class: 'banner', style: 'display:flex;align-items:center;gap:12px;flex-wrap:wrap' },
+        el('span', { text: (pend ? pend + ' draft' + (pend > 1 ? 's' : '') + ' not saved yet' : '') + (pend && needs ? ' and ' : '') + (needs ? needs + ' saved card' + (needs > 1 ? 's' : '') + ' missing a type, tags or event' : '') + '.' }),
+        el('button', { class: 'btn small', type: 'button', text: 'Review now', onclick: function () { show('review'); } })));
+    }
+
+    // Latest cards
+    var latest = cs.slice().sort(function (a, b) { return String(b.Date_Entered).localeCompare(String(a.Date_Entered)); }).slice(0, 14);
+    host.appendChild(el('div', { class: 'rack-wrap' },
+      el('div', { class: 'rack-head' }, el('h2', { text: 'Latest cards' }), el('span', { class: 'spacer' }),
+        el('button', { class: 'link-btn', type: 'button', text: 'See everyone', onclick: function () { resetFilters(); show('people'); } })),
+      el('div', { class: 'rack' }, latest.map(contactCard))));
+
+    // Follow-ups + network breakdown
+    var today = boot.today;
+    var horizon = 14;
+    var fus = cs.filter(function (c) { return day(c.Follow_Up_Date); })
+      .map(function (c) { return { c: c, d: day(c.Follow_Up_Date), diff: daysBetween(today, day(c.Follow_Up_Date)) }; })
+      .filter(function (x) { return x.diff <= horizon; })
+      .sort(function (a, b) { return a.d < b.d ? -1 : 1; });
+    var fuPanel = el('div', { class: 'panel' },
+      el('div', { class: 'panel-head' }, el('h2', { text: 'Follow-ups' }), el('span', { class: 'spacer' }),
+        el('span', { class: 'muted', style: 'font-size:13.5px', text: 'Next two weeks' })));
+    var list = el('div', { class: 'fu-list' });
+    if (!fus.length) list.appendChild(el('p', { class: 'muted', style: 'margin:4px 0', text: 'Nothing due. Set a follow-up date on any contact to see it here and in the Monday reminder email.' }));
+    fus.forEach(function (x) {
+      var late = x.diff < 0;
+      var when = late ? (x.diff === -1 ? 'Yesterday' : -x.diff + ' days late') : x.diff === 0 ? 'Today' : x.diff === 1 ? 'Tomorrow' : prettyDate(x.d);
+      var row = el('div', { class: 'fu' },
+        el('div', { class: 'when' + (late ? ' late' : ''), text: when }),
+        el('div', { class: 'who', role: 'button', tabindex: '0', onclick: function () { openContact(x.c.Contact_ID); }, onkeydown: function (e) { if (e.key === 'Enter') openContact(x.c.Contact_ID); } },
+          el('strong', { text: x.c.Full_Name || x.c.Company }),
+          el('span', { text: x.c.Follow_Up || [x.c.Company, personName(x.c.Follow_Up_By)].filter(Boolean).join(', ') })),
+        el('button', { class: 'btn small', type: 'button', text: 'Done', onclick: function (e) {
+          var b = e.currentTarget; b.disabled = true;
+          run('apiFollowUpDone', x.c.Contact_ID).then(function (c) { upsertContact(c); toast('Follow-up done'); renderHome(); })
+            .catch(function (err) { b.disabled = false; toast(errMsg(err)); });
+        } }));
+      list.appendChild(row);
+    });
+    fuPanel.appendChild(list);
+
+    function bars(counts, max, filterKey, wide) {
+      var keys = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a] || a.localeCompare(b); }).slice(0, max);
+      var top = keys.length ? counts[keys[0]] : 1;
+      return el('div', { class: 'bars' + (wide ? ' wide' : '') }, keys.map(function (k) {
+        return el('button', { type: 'button', class: 'bar', title: 'Show ' + k, onclick: function () { resetFilters(); $(filterKey).value = k; show('people'); } },
+          el('span', { class: 'lbl', text: k }),
+          el('span', { class: 'track' }, el('span', { class: 'fill', style: 'width:' + Math.max(4, Math.round(counts[k] / top * 100)) + '%' })),
+          el('span', { class: 'n', text: String(counts[k]) }));
+      }));
+    }
+    var types = {}, events = {}, tags = {};
+    cs.forEach(function (c) {
+      if (c.Type) types[c.Type] = (types[c.Type] || 0) + 1;
+      if (c.Event_Met) splitList(c.Event_Met.replace(/,/g, '⁣')).forEach(function (e) { e = e.replace(/⁣/g, ','); events[e] = (events[e] || 0) + 1; });
+      splitList(c.Tags).forEach(function (t) { tags[t] = (tags[t] || 0) + 1; });
+    });
+    var net = el('div', { class: 'panel' },
+      el('div', { class: 'panel-head' }, el('h2', { text: 'Who we know' })),
+      el('div', { class: 'split' },
+        el('div', {}, el('div', { class: 'subhead', text: 'By country' }), bars(countries, 8, 'fCountry')),
+        el('div', {}, el('div', { class: 'subhead', text: 'By type' }), Object.keys(types).length ? bars(types, 8, 'fType') : el('p', { class: 'muted', text: 'No types set yet.' }))),
+      Object.keys(events).length ? el('div', { style: 'margin-top:18px' }, el('div', { class: 'subhead', text: 'Where we met them' }), bars(events, 6, 'fEvent', true)) : null,
+      Object.keys(tags).length ? el('div', { style: 'margin-top:18px' }, el('div', { class: 'subhead', text: 'Tags' }),
+        el('div', { class: 'tagcloud' }, Object.keys(tags).sort(function (a, b) { return tags[b] - tags[a]; }).slice(0, 18).map(function (t) {
+          return el('button', { type: 'button', class: 'tagchip', onclick: function () { resetFilters(); $('fTag').value = t; show('people'); } }, t, el('span', { class: 'n', text: String(tags[t]) }));
+        }))) : null);
+    host.appendChild(el('div', { class: 'home-grid' }, fuPanel, net));
+  }
+
+  // ------------------------------------------------------------------
+  // PEOPLE
+  // ------------------------------------------------------------------
+  var FILTERS = ['fCountry', 'fType', 'fTag', 'fEvent', 'fOrg', 'fStatus'];
+
+  function resetFilters() {
+    $('searchBox').value = '';
+    FILTERS.forEach(function (id) { $(id).value = ''; });
+    if (state.loaded) fillFilterOptions();
+  }
+
+  function fillFilterOptions() {
+    function fill(sel, values) {
+      var keep = sel.value;
+      var first = sel.options[0];
+      clear(sel);
+      sel.appendChild(first);
+      values.forEach(function (v) { sel.appendChild(el('option', { value: v, text: v })); });
+      if (keep && values.indexOf(keep) === -1) sel.appendChild(el('option', { value: keep, text: keep }));
+      sel.value = keep;
+    }
+    var countries = {}, types = {}, tags = {}, orgs = {}, events = {};
+    state.contacts.forEach(function (c) {
+      if (c._country) countries[c._country] = 1;
+      if (c.Type) types[c.Type] = 1;
+      splitList(c.Tags).forEach(function (t) { tags[t] = 1; });
+      if (c.Org) orgs[c.Org] = 1;
+      if (c.Event_Met) c.Event_Met.split(/\s*;\s*/).forEach(function (e) { if (e) events[e] = 1; });
+    });
+    fill($('fCountry'), Object.keys(countries).sort());
+    fill($('fType'), Object.keys(types).sort());
+    fill($('fTag'), Object.keys(tags).sort(function (a, b) { return a.localeCompare(b, undefined, { sensitivity: 'base' }); }));
+    fill($('fEvent'), Object.keys(events).sort());
+    fill($('fOrg'), Object.keys(orgs).sort());
+  }
+
+  function applyFilters(keepPage) {
+    var words = $('searchBox').value.toLowerCase().split(/\s+/).filter(Boolean);
+    var country = $('fCountry').value, type = $('fType').value, tag = $('fTag').value.toLowerCase(),
+      ev = $('fEvent').value, org = $('fOrg').value, status = $('fStatus').value, sort = $('fSort').value;
+    var anyFilter = !!words.length;
+    FILTERS.forEach(function (id) { var on = !!$(id).value; $(id).classList.toggle('on', on); anyFilter = anyFilter || on; });
+    $('clearFilters').hidden = !anyFilter;
+    var nOn = FILTERS.filter(function (id) { return $(id).value; }).length;
+    $('filterToggle').textContent = 'Filters' + (nOn ? ' (' + nOn + ')' : '');
+    var rows = state.contacts.filter(function (c) {
+      if (country && c._country !== country) return false;
+      if (type && c.Type !== type) return false;
+      if (tag && !splitList(c.Tags).some(function (t) { return t.toLowerCase() === tag; })) return false;
+      if (ev && String(c.Event_Met).split(/\s*;\s*/).indexOf(ev) === -1) return false;
+      if (org && c.Org !== org) return false;
+      if (status === 'followup') { if (!day(c.Follow_Up_Date)) return false; }
+      else if (status && c.Status !== status) return false;
+      return words.every(function (w) { return c._hay.indexOf(w) !== -1; });
+    });
+    var key = state.mode === 'table' ? state.sortKey : sort;
+    var dir = state.mode === 'table' ? state.sortDir : 1;
+    var field = { name: 'Full_Name', company: 'Company', country: '_country', title: 'Job_Title', type: 'Type', event: 'Event_Met', followup: 'Follow_Up_Date' }[key];
+    rows.sort(function (a, b) {
+      if (key === 'newest') return String(b.Date_Entered).localeCompare(String(a.Date_Entered)) * dir;
+      return String(a[field] || '~~').localeCompare(String(b[field] || '~~'), undefined, { sensitivity: 'base' }) * dir;
+    });
+    state.filtered = rows;
+    if (!keepPage) state.shown = PAGE;
+    $('resultCount').textContent = rows.length + (rows.length === 1 ? ' person' : ' people');
+    $('exportOut').hidden = true;
+    renderPeople();
+  }
+
+  function renderPeople() {
+    var out = $('peopleOut');
+    clear(out);
+    var rows = state.filtered;
+    if (!rows.length) {
+      out.appendChild(el('div', { class: 'empty' }, state.contacts.length ? 'No one matches. Try fewer words or clear the filters.' : 'No saved contacts yet. Scan some cards to start.'));
+      return;
+    }
+    if (state.mode === 'cards') {
+      out.appendChild(el('div', { class: 'wall' }, rows.slice(0, state.shown).map(contactCard)));
+    } else {
+      var cols = [['name', 'Name'], ['title', 'Title'], ['company', 'Company'], ['country', 'Country'], ['type', 'Type'], ['event', 'Where we met'], ['followup', 'Follow-up'], ['newest', 'Added']];
+      var thead = el('tr', {}, cols.map(function (c) {
+        var on = state.sortKey === c[0];
+        return el('th', { scope: 'col', 'aria-sort': on ? (state.sortDir === 1 ? 'ascending' : 'descending') : null, onclick: function () {
+          if (state.sortKey === c[0]) state.sortDir = -state.sortDir; else { state.sortKey = c[0]; state.sortDir = 1; }
+          applyFilters(true);
+        } }, c[1], on ? el('span', { class: 'arrow', text: state.sortDir === 1 ? '↑' : '↓' }) : null);
+      }));
+      var body = el('tbody', {}, rows.slice(0, state.shown).map(function (c) {
+        return el('tr', { tabindex: '0', onclick: function () { openContact(c.Contact_ID); }, onkeydown: function (e) { if (e.key === 'Enter') openContact(c.Contact_ID); } },
+          el('td', { class: 'name', text: c.Full_Name || '—' }),
+          el('td', { text: c.Job_Title }),
+          el('td', { text: c.Company }),
+          el('td', { text: c._country }),
+          el('td', { text: c.Type }),
+          el('td', { text: c.Event_Met }),
+          el('td', { class: 'num', text: day(c.Follow_Up_Date) ? prettyDate(day(c.Follow_Up_Date)) : '' }),
+          el('td', { class: 'num', text: prettyDate(day(c.Date_Entered)) }));
+      }));
+      out.appendChild(el('div', { class: 'table-wrap' }, el('table', { class: 'grid' }, el('thead', {}, thead), body)));
+    }
+    if (rows.length > state.shown) {
+      out.appendChild(el('div', { class: 'more-row' }, el('button', { class: 'btn', type: 'button', text: 'Show ' + Math.min(PAGE, rows.length - state.shown) + ' more of ' + (rows.length - state.shown), onclick: function () {
+        state.shown += PAGE; renderPeople();
+      } })));
+    }
+  }
+
+  function setMode(mode) {
+    state.mode = mode;
+    $('modeCards').classList.toggle('on', mode === 'cards'); $('modeCards').setAttribute('aria-pressed', String(mode === 'cards'));
+    $('modeTable').classList.toggle('on', mode === 'table'); $('modeTable').setAttribute('aria-pressed', String(mode === 'table'));
+    applyFilters(true);
+  }
+
+  // Export
+  function copyEmails() {
+    var seen = {}, out = [];
+    state.filtered.forEach(function (c) {
+      splitList(c.Email).forEach(function (e) { var k = e.toLowerCase(); if (!seen[k]) { seen[k] = 1; out.push(e); } });
+    });
+    var box = $('exportOut');
+    clear(box);
+    box.hidden = false;
+    if (!out.length) { box.appendChild(el('div', { text: 'No email addresses in these results.' })); return; }
+    var ta = el('textarea', { readonly: true, 'aria-label': 'Email addresses' });
+    ta.value = out.join(', ');
+    box.appendChild(el('div', { text: out.length + ' email addresses, ready to paste into BCC:' }));
+    box.appendChild(ta);
+    ta.select();
+    copyText(ta.value, out.length + ' email addresses');
+  }
+
+  function exportFile(fmt) {
+    var box = $('exportOut');
+    clear(box);
+    box.hidden = false;
+    if (!state.filtered.length) { box.appendChild(el('div', { text: 'Nothing to export.' })); return; }
+    box.appendChild(el('div', { class: 'status' }, el('span', { class: 'spinner' }), el('span', { text: 'Creating the file…' })));
+    run('apiExport', state.filtered.map(function (c) { return c.Contact_ID; }), fmt).then(function (r) {
+      clear(box);
+      box.appendChild(el('div', {}, r.count + ' people exported: ', el('a', { href: 'data:' + r.mime + ';base64,' + r.b64, download: r.name, text: 'Download ' + r.name }),
+        state.boot && state.boot.isAdmin ? el('span', {}, ' (a copy is also in ', el('a', { href: r.url, target: '_blank', text: 'Rolodex files › Exports' }), ')') : null));
+    }).catch(function (e) { clear(box); box.appendChild(el('div', { text: errMsg(e) })); });
+  }
+
+  // ------------------------------------------------------------------
+  // CONTACT DRAWER
+  // ------------------------------------------------------------------
+  var lastFocus = null;
+
+  function openDrawer() {
+    lastFocus = document.activeElement;
+    $('drawer').hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeDrawer() {
+    $('drawer').hidden = true;
+    clear($('drawerPanel'));
+    document.body.style.overflow = '';
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+
+  function openContact(id) {
+    var panel = $('drawerPanel');
+    openDrawer();
+    var cached = state.byId[id];
+    if (cached) renderContact(cached);
+    else {
+      clear(panel);
+      panel.appendChild(el('div', { class: 'd-body' }, el('div', { class: 'status' }, el('span', { class: 'spinner' }), el('span', { text: 'Loading…' }))));
+    }
+    run('apiGetContact', id).then(function (c) {
+      if ($('drawer').hidden) return;
+      upsertContact(c);
+      if (!cached || JSON.stringify(stripPrivate(cached)) !== JSON.stringify(stripPrivate(c))) renderContact(c);
+    }).catch(function (e) { if (!cached) { clear(panel); panel.appendChild(el('div', { class: 'd-body' }, el('div', { class: 'banner error', text: errMsg(e) }))); } });
+  }
+
+  function stripPrivate(c) { var o = {}; Object.keys(c).forEach(function (k) { if (k.charAt(0) !== '_') o[k] = c[k]; }); return o; }
+
+  function renderContact(c) {
+    var panel = $('drawerPanel');
+    clear(panel);
+    var top = el('div', { class: 'd-top' },
+      el('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Close', onclick: closeDrawer }, icon('close')),
+      el('span', { class: 'id num', text: c.Contact_ID }),
+      el('span', { class: 'spacer' }),
+      c.Status !== 'Complete' ? el('span', { class: 'pill', text: c.Status }) : null,
+      el('button', { class: 'btn small dark', type: 'button', style: 'border-color:#333a3e', onclick: function () { editContact(c); } }, icon('edit'), 'Edit'));
+    var body = el('div', { class: 'd-body' });
+
+    // Card image with front/back switch
+    var faceImg = el('img', { alt: 'Business card of ' + (c.Full_Name || c.Company || '') });
+    var face = el('div', { class: 'face', role: 'button', tabindex: '0', 'aria-label': 'Enlarge card image' });
+    var sides = { front: c.Front_Image || c._sourceFront, back: c.Back_Image };
+    var loaded = {};
+    var current = 'front';
+    var thumb = state.thumbs[c.Contact_ID];
+    if (sides.front) {
+      if (thumb) { faceImg.src = thumb; face.appendChild(faceImg); }
+      else face.appendChild(el('div', { class: 'typeset' }, el('div', { class: 't-name', text: 'Loading card…' })));
+    } else {
+      face.appendChild(el('div', { class: 'typeset' }, el('div', { class: 't-name', text: c.Full_Name || c.Company || '—' }),
+        el('div', { class: 't-role', text: c.Job_Title || '' }), el('div', { class: 't-co', text: 'No card image' })));
+    }
+    function showSide(side) {
+      current = side;
+      if (seg) Array.prototype.forEach.call(seg.children, function (b) { b.classList.toggle('on', b.getAttribute('data-side') === side); });
+      if (loaded[side]) { faceImg.src = loaded[side]; if (!faceImg.parentNode) { clear(face); face.appendChild(faceImg); } return; }
+      run('apiGetImage', sides[side]).then(function (src) {
+        loaded[side] = src;
+        if (current === side) { faceImg.src = src; clear(face); face.appendChild(faceImg); }
+        if (side === 'front' && !state.thumbs[c.Contact_ID] && c.Front_Image) {
+          makeThumb(src).then(function (t) { if (t) { state.thumbs[c.Contact_ID] = t; run('apiSaveThumb', c.Contact_ID, t).catch(function () {}); } });
+        }
+      }).catch(function () { if (current === side) { clear(face); face.appendChild(el('div', { class: 'typeset' }, el('div', { class: 't-name', text: 'Image unavailable' }))); } });
+    }
+    var seg = sides.back ? el('div', { class: 'seg' },
+      el('button', { type: 'button', 'data-side': 'front', class: 'on', text: 'Front', onclick: function (e) { e.stopPropagation(); showSide('front'); } }),
+      el('button', { type: 'button', 'data-side': 'back', text: 'Back', onclick: function (e) { e.stopPropagation(); showSide('back'); } })) : null;
+    function enlarge() { if (loaded[current]) zoom(loaded[current]); }
+    face.addEventListener('click', enlarge);
+    face.addEventListener('keydown', function (e) { if (e.key === 'Enter') enlarge(); });
+    body.appendChild(el('div', { class: 'd-card' }, face, seg ? el('div', { class: 'sides' }, seg) : null));
+    if (sides.front) showSide('front');
+
+    // Name block
+    var alt = [c.Name_Prefix_Suffix, c.Name_Local_Script].filter(Boolean).join('  ');
+    body.appendChild(el('div', { class: 'd-name' },
+      el('h2', { text: c.Full_Name || c.Company || '(no name)' }),
+      alt ? el('div', { class: 'alt', text: alt }) : null,
+      (c.Job_Title || c.Department) ? el('div', { class: 'role', text: [c.Job_Title, c.Department].filter(Boolean).join(', ') }) : null,
+      c.Full_Name && c.Company ? el('div', { class: 'co', text: c.Company }) : null));
+
+    // Quick actions
+    var email = splitList(c.Email)[0];
+    var mob = splitList(c.Phone_Mobile)[0];
+    var phone = mob || splitList(c.Phone_Office)[0];
+    var quick = el('div', { class: 'quick' });
+    if (email) quick.appendChild(el('a', { class: 'btn small', href: 'mailto:' + email, target: '_blank' }, icon('mail'), 'Email'));
+    if (phone) quick.appendChild(el('a', { class: 'btn small', href: 'tel:' + phone.replace(/[^\d+]/g, '') }, icon('phone'), 'Call'));
+    if (mob) quick.appendChild(el('a', { class: 'btn small', href: 'https://wa.me/' + mob.replace(/\D/g, ''), target: '_blank' }, icon('chat'), 'WhatsApp'));
+    quick.appendChild(el('button', { class: 'btn small', type: 'button', onclick: function () { copyText(contactText(c), 'Contact details'); } }, icon('copy'), 'Copy details'));
+    body.appendChild(quick);
+
+    function kvSection(title, keys) {
+      var dl = el('dl', { class: 'kv' });
+      keys.forEach(function (k) {
+        if (!c[k]) return;
+        var dd = el('dd');
+        if (k === 'Email') splitList(c.Email).forEach(function (e, i) { if (i) dd.appendChild(document.createTextNode('\n')); dd.appendChild(el('a', { href: 'mailto:' + e, target: '_blank', text: e })); dd.appendChild(el('button', { class: 'copy', type: 'button', text: 'copy', onclick: function () { copyText(e, 'Email'); } })); });
+        else if (k === 'Website') splitList(c.Website).forEach(function (w, i) { if (i) dd.appendChild(document.createTextNode('\n')); dd.appendChild(el('a', { href: /^https?:/i.test(w) ? w : 'https://' + w, target: '_blank', rel: 'noopener', text: w })); });
+        else if (/Phone|Fax/.test(k)) splitList(c[k]).forEach(function (p, i) { if (i) dd.appendChild(document.createTextNode('\n')); dd.appendChild(el('a', { href: 'tel:' + p.replace(/[^\d+]/g, ''), text: p })); dd.appendChild(el('button', { class: 'copy', type: 'button', text: 'copy', onclick: function () { copyText(p, 'Number'); } })); });
+        else if (k === 'Tags') dd.appendChild(el('div', { class: 'chips' }, splitList(c.Tags).map(function (t) { return el('span', { class: 'chip plain', text: t }); })));
+        else dd.textContent = c[k];
+        dl.appendChild(el('dt', { text: LABELS[k] || k.replace(/_/g, ' ') }));
+        dl.appendChild(dd);
+      });
+      return dl.children.length ? el('div', { class: 'd-sec' }, el('h3', { text: title }), dl) : null;
+    }
+    [kvSection('Contact', ['Email', 'Phone_Mobile', 'Phone_Office', 'Fax', 'Website']),
+      kvSection('Address', ['Address', 'City', 'Country']),
+      kvSection('How we know them', ['Type', 'Event_Met', 'Tags', 'Notes']),
+      kvSection('Also on the card', ['Other_Text'])].forEach(function (s) { if (s) body.appendChild(s); });
+
+    // Follow-up
+    var fuDate = el('input', { type: 'date', class: 'input', 'aria-label': 'Follow-up date' });
+    fuDate.value = day(c.Follow_Up_Date);
+    var fuNote = el('input', { type: 'text', class: 'input', placeholder: 'What to do, e.g. send the 4G module brochure', 'aria-label': 'Follow-up note' });
+    fuNote.value = c.Follow_Up || '';
+    var fuMsg = el('span', { class: 'muted', style: 'font-size:13.5px;align-self:center' });
+    function setFu(date) {
+      fuMsg.textContent = 'Saving…';
+      run('apiSetFollowUp', c.Contact_ID, date, fuNote.value.trim()).then(function (nc) {
+        upsertContact(nc); fuMsg.textContent = date ? 'Saved. ' + personName(nc.Follow_Up_By) + ' gets it in the Monday reminder.' : 'Cleared.';
+        rerenderCurrent();
+      }).catch(function (e) { fuMsg.textContent = errMsg(e); });
+    }
+    function quickDate(n) { var d = new Date(); d.setDate(d.getDate() + n); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+    body.appendChild(el('div', { class: 'd-sec' },
+      el('h3', { text: 'Follow-up' }),
+      day(c.Follow_Up_Date) ? el('p', { style: 'margin:0 0 10px', class: 'hint' }, 'Due ' + prettyDate(day(c.Follow_Up_Date)) + (c.Follow_Up_By ? ', set by ' + personName(c.Follow_Up_By) : '') + '.') : null,
+      el('div', { class: 'fu-form' }, fuDate, fuNote,
+        el('div', { class: 'acts' },
+          el('button', { class: 'btn small primary', type: 'button', text: 'Save follow-up', onclick: function () { if (!fuDate.value) { fuMsg.textContent = 'Pick a date first.'; return; } setFu(fuDate.value); } }),
+          el('button', { class: 'btn small', type: 'button', text: 'In 1 week', onclick: function () { fuDate.value = quickDate(7); } }),
+          el('button', { class: 'btn small', type: 'button', text: 'In 1 month', onclick: function () { fuDate.value = quickDate(30); } }),
+          day(c.Follow_Up_Date) ? el('button', { class: 'btn small', type: 'button', text: 'Mark done', onclick: function () {
+            fuMsg.textContent = 'Saving…';
+            run('apiFollowUpDone', c.Contact_ID).then(function (nc) { upsertContact(nc); renderContact(nc); rerenderCurrent(); toast('Follow-up done'); })
+              .catch(function (e) { fuMsg.textContent = errMsg(e); });
+          } }) : null,
+          fuMsg))));
+
+    // History
+    var hist = el('ul', { class: 'timeline' }, el('li', {}, el('span', { class: 't', text: '' }), el('span', { class: 'muted', text: 'Loading…' })));
+    var meta = el('p', { class: 'hint', style: 'margin:0 0 8px' }, 'Added ' + prettyDate(day(c.Date_Entered)) + (c.Entered_By ? ' by ' + personName(c.Entered_By) : '') + (c.Org ? ' (' + c.Org + ')' : '') + '.');
+    body.appendChild(el('div', { class: 'd-sec' }, el('h3', { text: 'History' }), meta, hist));
+    run('apiGetHistory', c.Contact_ID).then(function (rows) {
+      clear(hist);
+      if (!rows.length) { hist.appendChild(el('li', {}, el('span', { class: 't' }), el('span', { class: 'muted', text: 'No changes logged.' }))); return; }
+      rows.forEach(function (r) {
+        hist.appendChild(el('li', {}, el('span', { class: 't', text: prettyDate(day(r.when)) + (String(r.when).length > 10 ? ', ' + String(r.when).slice(11, 16) : '') }),
+          el('span', {}, (ACTIONS[r.action] || r.action.replace(/_/g, ' ')) + (r.who ? ' by ' + r.who : '') + (r.details && !/^C-\d+_/.test(r.details) && r.action !== 'save' ? ': ' + r.details : ''))));
+      });
+    }).catch(function () { clear(hist); });
+
+    body.appendChild(el('div', { class: 'd-foot' },
+      el('button', { class: 'btn danger', type: 'button', text: 'Archive', onclick: function () {
+        if (!window.confirm('Archive ' + (c.Full_Name || c.Company) + '? They disappear from the Rolodex but stay in the spreadsheet.')) return;
+        run('apiArchiveContact', c.Contact_ID).then(function () {
+          c.Status = 'Archived'; upsertContact(c); closeDrawer(); rerenderCurrent(); toast('Archived');
+        }).catch(function (e) { toast(errMsg(e)); });
+      } })));
+
+    panel.appendChild(top);
+    panel.appendChild(body);
+    panel.scrollTop = 0;
+    setTimeout(function () { var b = top.querySelector('.icon-btn'); if (b) b.focus(); }, 30);
+  }
+
+  function contactText(c) {
+    return [
+      [c.Name_Prefix_Suffix, c.Full_Name].filter(Boolean).join(' '),
+      [c.Job_Title, c.Department].filter(Boolean).join(', '),
+      c.Company,
+      c.Email ? 'Email: ' + c.Email : '',
+      c.Phone_Mobile ? 'Mobile: ' + c.Phone_Mobile : '',
+      c.Phone_Office ? 'Office: ' + c.Phone_Office : '',
+      c.Website ? 'Web: ' + c.Website : '',
+      c.Address ? c.Address : ''
+    ].filter(Boolean).join('\n');
+  }
+
+  function editContact(c) {
+    var panel = $('drawerPanel');
+    clear(panel);
+    panel.appendChild(el('div', { class: 'd-top' },
+      el('button', { class: 'btn small dark', type: 'button', style: 'border-color:#333a3e', onclick: function () { renderContact(state.byId[c.Contact_ID] || c); } }, 'Back without saving'),
+      el('span', { class: 'id num', text: 'Editing ' + c.Contact_ID })));
+    var host = el('div', { class: 'd-body' });
+    panel.appendChild(host);
+    openEditor(c.Contact_ID, host, function (res) {
+      run('apiGetContact', c.Contact_ID).then(function (nc) {
+        upsertContact(nc);
+        delete state.thumbs[c.Contact_ID];
+        if (res && res.discarded) { closeDrawer(); } else renderContact(nc);
+        rerenderCurrent();
+        toast('Saved');
+      });
+    });
+  }
+
+  // ------------------------------------------------------------------
+  // Tag input
+  // ------------------------------------------------------------------
+  var listSeq = 0;
+  function tagInput(initial, suggestions) {
+    var tags = splitList(initial);
+    var listId = 'tags-' + (++listSeq);
+    var box = el('div', { class: 'tagbox' });
+    var input = el('input', { type: 'text', list: listId, placeholder: 'Add tag…', autocomplete: 'off', 'aria-label': 'Add tag' });
+    var dl = el('datalist', { id: listId }, (suggestions || []).map(function (t) { return el('option', { value: t }); }));
+    function render() {
+      Array.prototype.slice.call(box.querySelectorAll('.chip')).forEach(function (c) { box.removeChild(c); });
+      tags.forEach(function (t, i) {
+        box.insertBefore(el('span', { class: 'chip' }, t, el('button', {
+          type: 'button', 'aria-label': 'Remove ' + t, onclick: function () { tags.splice(i, 1); render(); }
+        }, '×')), input);
+      });
+    }
+    function add(v) {
+      splitList(v).forEach(function (t) {
+        if (!tags.some(function (x) { return x.toLowerCase() === t.toLowerCase(); })) tags.push(t);
+      });
+      input.value = '';
+      render();
+    }
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ',' || e.key === ';') { e.preventDefault(); add(input.value); }
+      else if (e.key === 'Backspace' && !input.value && tags.length) { tags.pop(); render(); }
+    });
+    input.addEventListener('change', function () { if (input.value) add(input.value); });
+    input.addEventListener('blur', function () { if (input.value) add(input.value); });
+    box.appendChild(input);
+    box.appendChild(dl);
+    render();
+    return { node: box, value: function () { if (input.value) add(input.value); return tags.join('; '); } };
+  }
+
+  // ------------------------------------------------------------------
+  // Review card (new scans, the review queue and editing)
+  // ------------------------------------------------------------------
+  function reviewCard(m, opts) {
+    opts = opts || {};
+    var boot = state.boot;
+    var inputs = {};
+    var low = {};
+    (m.lowFields || []).forEach(function (k) { low[k] = 1; });
+
+    var conf = (m.confidence || '').toLowerCase();
+    var head = el('div', { class: 'rcard-head' },
+      el('h3', { text: opts.title || (m.fields.Full_Name || m.fields.Company || 'Card') }),
+      el('span', { class: 'id num', text: m.contactId }),
+      m.confidence ? el('span', { class: 'pill ' + conf, text: 'AI: ' + m.confidence }) : null,
+      m.status ? el('span', { class: 'pill', text: m.status }) : null);
+
+    var wraps = { front: el('div'), back: el('div') };
+    var current = { front: null, back: null };
+    var imgStatus = el('div', { class: 'img-status' });
+    var uploadTimers = {};
+
+    function setImg(side, src) {
+      var wrap = wraps[side];
+      current[side] = src;
+      clear(wrap);
+      if (src === 'loading') { wrap.appendChild(el('div', { class: 'img-ph', text: 'Loading image…' })); return; }
+      if (!src) { if (side === 'front') wrap.appendChild(el('div', { class: 'img-ph', text: 'No card image' })); return; }
+      wrap.appendChild(el('img', { src: src, alt: side === 'front' ? 'Card front' : 'Card back', onclick: function () { zoom(src); } }));
+      wrap.appendChild(el('div', { class: 'img-tools' },
+        el('button', { type: 'button', class: 'btn small', 'aria-label': 'Rotate ' + side + ' image left', text: '⟲ Rotate', onclick: function () { rotate(side, 270); } }),
+        el('button', { type: 'button', class: 'btn small', 'aria-label': 'Rotate ' + side + ' image right', text: '⟳ Rotate', onclick: function () { rotate(side, 90); } }),
+        (side === 'front' && opts.onUseWhole) ? el('button', { type: 'button', class: 'btn small', text: 'Use whole photo', onclick: function () { opts.onUseWhole(); } }) : null));
+    }
+
+    function rotate(side, deg) {
+      var src = current[side];
+      if (!src || src === 'loading') return;
+      rotateDataUrl(src, deg).then(function (img) {
+        setImg(side, img.dataUrl);
+        clearTimeout(uploadTimers[side]);
+        imgStatus.textContent = 'Image will be saved…';
+        uploadTimers[side] = setTimeout(function () {
+          imgStatus.textContent = 'Saving image…';
+          saveCardImage(m.contactId, side, img)
+            .then(function () { imgStatus.textContent = 'Image saved.'; })
+            .catch(function (e) { imgStatus.textContent = 'Image not saved: ' + errMsg(e); });
+        }, 1200);
+      }).catch(function (e) { imgStatus.textContent = errMsg(e); });
+    }
+
+    setImg('front', m.frontImg);
+    setImg('back', m.backImg);
+
+    var imgs = el('div', { class: 'imgs' }, wraps.front, wraps.back, imgStatus,
+      m.checkNotes ? el('div', { class: 'note', text: 'AI note: ' + m.checkNotes }) : null);
+
+    var mergeChoice = '';
+    if (m.duplicates && m.duplicates.length) {
+      var dup = el('div', { class: 'dup' }, el('strong', { text: 'Possible duplicate. ' }), 'Choose what Save does:');
+      var gname = 'dup-' + m.contactId;
+      dup.appendChild(el('label', {}, el('input', { type: 'radio', name: gname, checked: true, onchange: function () { mergeChoice = ''; } }), ' Save as a new contact'));
+      m.duplicates.forEach(function (d) {
+        dup.appendChild(el('label', {},
+          el('input', { type: 'radio', name: gname, onchange: function () { mergeChoice = d.contactId; } }),
+          ' Update ' + d.contactId + ': ' + (d.name || '?') + (d.company ? ', ' + d.company : '') + ' (' + d.reason + '). Old details that change are kept in Notes.'));
+      });
+      imgs.appendChild(dup);
+    }
+
+    var fields = el('div', { class: 'fields' });
+    fields.appendChild(el('div', { class: 'section-label', text: 'From the card' }));
+    (boot.cardFields || []).forEach(function (k) {
+      var id = 'f-' + m.contactId + '-' + k;
+      var ctl = TEXTAREA[k]
+        ? el('textarea', { id: id, rows: 2 })
+        : el('input', { id: id, type: k === 'Email' ? 'email' : (k.indexOf('Phone') === 0 || k === 'Fax' ? 'tel' : 'text'), autocomplete: 'off' });
+      ctl.value = m.fields[k] || '';
+      inputs[k] = ctl;
+      fields.appendChild(el('div', { class: 'field' + (WIDE[k] ? ' wide' : '') + (low[k] ? ' low' : '') },
+        el('label', { for: id, text: LABELS[k] || k }), ctl));
+    });
+
+    fields.appendChild(el('div', { class: 'section-label', text: 'How we know them (not on the card)' }));
+    var ctx = m.context || {};
+    var typeSel = el('select', { id: 't-' + m.contactId },
+      el('option', { value: '', text: 'Choose a type' }),
+      (boot.types || []).map(function (t) { return el('option', { value: t, text: t }); }));
+    typeSel.value = ctx.Type || '';
+    if (ctx.Type && typeSel.value !== ctx.Type) { typeSel.appendChild(el('option', { value: ctx.Type, text: ctx.Type })); typeSel.value = ctx.Type; }
+    fields.appendChild(el('div', { class: 'field' }, el('label', { for: 't-' + m.contactId, text: 'Type' }), typeSel));
+
+    var evId = 'ev-' + m.contactId, evList = evId + '-list';
+    var ev = el('input', { id: evId, type: 'text', list: evList, autocomplete: 'off', placeholder: 'e.g. Fuel Cell Expo Japan 2020' });
+    ev.value = ctx.Event_Met || '';
+    fields.appendChild(el('div', { class: 'field' }, el('label', { for: evId, text: LABELS.Event_Met }), ev,
+      el('datalist', { id: evList }, (boot.events || []).map(function (e) { return el('option', { value: e }); }))));
+
+    var tags = tagInput(ctx.Tags || '', boot.tags || []);
+    fields.appendChild(el('div', { class: 'field wide' }, el('label', { text: 'Tags' }), tags.node));
+
+    var notes = el('textarea', { id: 'n-' + m.contactId, rows: 3, placeholder: 'e.g. Interested in telemetry for their 2027 car' });
+    notes.value = ctx.Notes || '';
+    fields.appendChild(el('div', { class: 'field wide' }, el('label', { for: 'n-' + m.contactId, text: 'Notes' }), notes));
+
+    var fuDate = el('input', { id: 'fd-' + m.contactId, type: 'date' });
+    fuDate.value = day(ctx.Follow_Up_Date);
+    fields.appendChild(el('div', { class: 'field' }, el('label', { for: 'fd-' + m.contactId, text: 'Follow-up date' }), fuDate));
+    var fu = el('input', { id: 'fu-' + m.contactId, type: 'text', placeholder: 'e.g. Send 4G module brochure' });
+    fu.value = ctx.Follow_Up || '';
+    fields.appendChild(el('div', { class: 'field' }, el('label', { for: 'fu-' + m.contactId, text: 'Follow-up note' }), fu));
+
+    var msg = el('span', { class: 'spacer' });
+    var saveBtn = el('button', { type: 'button', class: 'btn primary', text: 'Save' });
+    var discardBtn = el('button', { type: 'button', class: 'btn danger', text: m.status === 'Pending review' ? 'Discard card' : 'Archive contact' });
+    var foot = el('div', { class: 'rcard-foot' }, saveBtn, (m.status === 'Pending review' || opts.allowArchive) ? discardBtn : null, msg);
+
+    var card = el('div', { class: 'rcard', id: 'card-' + m.contactId }, head, el('div', { class: 'rcard-body' }, imgs, fields), foot);
+
+    saveBtn.addEventListener('click', function () {
+      var data = { fields: {}, mergeInto: mergeChoice };
+      Object.keys(inputs).forEach(function (k) { data.fields[k] = inputs[k].value.trim(); });
+      data.fields.Type = typeSel.value;
+      data.fields.Event_Met = ev.value.trim();
+      data.fields.Tags = tags.value();
+      data.fields.Notes = notes.value.trim();
+      data.fields.Follow_Up = fu.value.trim();
+      data.fields.Follow_Up_Date = fuDate.value;
+      if (!data.fields.Full_Name && !data.fields.Company) { msg.textContent = 'Enter at least a name or a company.'; return; }
+      saveBtn.disabled = true; discardBtn.disabled = true;
+      msg.textContent = 'Saving…';
+      run('apiSaveContact', m.contactId, data).then(function (res) {
+        card.classList.add('saved');
+        head.appendChild(el('span', { class: 'saved-msg', text: (res.merged ? 'Merged into ' + res.contactId : 'Saved') + ' · ' + res.status }));
+        state.loaded = false;
+        refreshCounts();
+        if (opts.onSaved) opts.onSaved(res);
+      }).catch(function (e) {
+        msg.textContent = 'Not saved: ' + errMsg(e);
+        saveBtn.disabled = false; discardBtn.disabled = false;
+      });
+    });
+
+    discardBtn.addEventListener('click', function () {
+      var isPending = m.status === 'Pending review';
+      if (!window.confirm(isPending ? 'Discard this card? It will not be saved to the Rolodex.' : 'Archive this contact? It disappears from the Rolodex but stays in the spreadsheet.')) return;
+      saveBtn.disabled = true; discardBtn.disabled = true;
+      run(isPending ? 'apiDiscardCard' : 'apiArchiveContact', m.contactId).then(function () {
+        card.classList.add('saved');
+        head.appendChild(el('span', { class: 'saved-msg', text: isPending ? 'Discarded' : 'Archived' }));
+        state.loaded = false;
+        refreshCounts();
+        if (opts.onSaved) opts.onSaved({ discarded: true });
+      }).catch(function (e) {
+        msg.textContent = errMsg(e);
+        saveBtn.disabled = false; discardBtn.disabled = false;
+      });
+    });
+
+    card._setFront = function (src) { setImg('front', src); };
+    card._setBack = function (src) { setImg('back', src); };
+    return card;
+  }
+
+  /** Saves a card image; the front also gets a thumbnail for the card wall. */
+  function saveCardImage(contactId, side, img) {
+    var t = side === 'front' ? makeThumb(img.dataUrl).catch(function () { return ''; }) : Promise.resolve('');
+    return t.then(function (thumb) {
+      if (thumb) state.thumbs[contactId] = thumb;
+      return run('apiSaveCardImage', contactId, side, img.b64, thumb);
+    });
+  }
+
+  // ------------------------------------------------------------------
+  // SCAN
+  // ------------------------------------------------------------------
+  // v0.4.3: several front photos in one go. They are read one after the other (same as scanning them one by one).
+  var MAX_BATCH = 10;
+  var pickUrls = [];
+
+  function fileKey(f) { return [f.name, f.size, f.lastModified].join('|'); }
+
+  function addFronts(list) {
+    var files = state.scan.files, have = files.map(fileKey), skipped = 0;
+    Array.prototype.forEach.call(list || [], function (f) {
+      if (!f || (f.type && f.type.indexOf('image/') !== 0)) return;
+      if (have.indexOf(fileKey(f)) !== -1) return;
+      if (files.length >= MAX_BATCH) { skipped++; return; }
+      files.push(f); have.push(fileKey(f));
+    });
+    if (skipped) toast('Up to ' + MAX_BATCH + ' photos at a time. ' + skipped + ' not added.');
+    renderPicks();
+  }
+
+  function renderPicks() {
+    pickUrls.forEach(function (u) { URL.revokeObjectURL(u); });
+    pickUrls = [];
+    function url(f) { var u = URL.createObjectURL(f); pickUrls.push(u); return u; }
+    var files = state.scan.files, fb = $('frontBox'), bb = $('backBox'), many = files.length > 1;
+    clear(fb);
+    if (!files.length) {
+      fb.appendChild(icon('scan'));
+      fb.appendChild(el('span', { class: 'pick-label', text: 'Front photo(s)' }));
+      fb.appendChild(el('span', { class: 'pick-sub', text: 'Tap to choose one or more photos' }));
+    } else if (!many) {
+      fb.appendChild(el('img', { src: url(files[0]), alt: 'Front photo' }));
+    } else {
+      fb.appendChild(el('span', { class: 'pick-grid' }, files.slice(0, 6).map(function (f) { return el('img', { src: url(f), alt: f.name || 'Photo' }); })));
+      fb.appendChild(el('span', { class: 'pick-label', text: files.length + ' photos' + (files.length > 6 ? ' (first 6 shown)' : '') }));
+      fb.appendChild(el('span', { class: 'pick-sub', text: 'Tap to add more' }));
+    }
+    // A back photo belongs to ONE front photo, so it is only possible with a single photo
+    if (many) state.scan.backFile = null;
+    $('backInput').disabled = many || state.scan.busy;
+    $('backCam').disabled = many || state.scan.busy;
+    $('backSide').classList.toggle('off', many);
+    clear(bb);
+    if (state.scan.backFile) {
+      bb.appendChild(el('img', { src: url(state.scan.backFile), alt: 'Back photo' }));
+    } else {
+      bb.appendChild(icon('scan'));
+      bb.appendChild(el('span', { class: 'pick-label', text: 'Back photo' }));
+      bb.appendChild(el('span', { class: 'pick-sub', text: many ? 'Only when you scan one photo at a time' : 'Optional, same cards in the same order' }));
+    }
+    ['frontInput', 'frontCam'].forEach(function (id) { $(id).disabled = state.scan.busy; });
+    $('readBtn').disabled = !files.length || state.scan.busy;
+    $('readBtn').textContent = many ? 'Read ' + files.length + ' photos' : 'Read cards';
+    $('clearBtn').hidden = state.scan.busy || (!files.length && !state.scan.backFile);
+  }
+
+  function wirePickers() {
+    ['frontInput', 'frontCam'].forEach(function (id) {
+      $(id).addEventListener('change', function () { addFronts(this.files); this.value = ''; });
+    });
+    ['backInput', 'backCam'].forEach(function (id) {
+      $(id).addEventListener('change', function () {
+        var f = this.files && this.files[0];
+        if (f) state.scan.backFile = f;
+        this.value = '';
+        renderPicks();
+      });
+    });
+    renderPicks();
+  }
+
+  function resetScan(keep) {
+    state.scan.files = keep || [];
+    state.scan.backFile = null;
+    renderPicks();
+    if (!keep || !keep.length) setStatus($('scanStatus'), '');
+  }
+
+  function uploadCrop(contactId, side, img, card) {
+    return saveCardImage(contactId, side, img).catch(function (e) {
+      if (card) card.appendChild(el('div', { class: 'note', style: 'margin:0 18px 14px', text: 'Card image not saved (' + errMsg(e) + '). You can still save the details.' }));
+    });
+  }
+
+  function readCards() {
+    var status = $('scanStatus');
+    if (!state.boot) { banner('Still connecting to the Rolodex. Wait a moment and try again.', true); return; }
+    var files = state.scan.files.slice();
+    if (!files.length || state.scan.busy) return;
+    var back = files.length === 1 ? state.scan.backFile : null;
+    var total = files.length, found = 0, failed = [], failedFiles = [];
+    state.scan.busy = true;
+    renderPicks();
+    var started = Date.now();
+    if (total > 1) logEvent('batch_start', total + ' photos | ' + deviceText());
+    banner('');
+    var chain = Promise.resolve();
+    files.forEach(function (f, i) {
+      chain = chain.then(function () {
+        var prefix = total > 1 ? 'Photo ' + (i + 1) + ' of ' + total + ': ' : '';
+        var label = total > 1 ? 'Photo ' + (i + 1) + (f.name ? ' (' + f.name + ')' : '') : '';
+        return readOnePhoto(f, back, prefix, label)
+          .catch(function (e) {
+            // v0.4.4: AI busy / limit reached / connection hiccup: wait a minute and try this photo once more
+            if (!TEMPORARY_ERROR.test(errMsg(e))) throw e;
+            return waitWithCountdown(60, prefix + 'Connection problem, or the AI is busy. Trying again in ').then(function () {
+              return readOnePhoto(f, back, prefix + '(2nd try) ', label);
+            });
+          })
+          .then(function (n) { found += n; }, function (e) {
+            failed.push((total > 1 ? 'Photo ' + (i + 1) + ': ' : '') + errMsg(e));
+            failedFiles.push(f);
+          });
+      });
+    });
+    chain.then(function () {
+      state.scan.busy = false;
+      if (total > 1) logEvent('batch_end', (total - failed.length) + ' of ' + total + ' photos done, ' + found + ' cards, ' +
+        Math.round((Date.now() - started) / 1000) + ' s' + (failed.length ? ' | failed: ' + failed.join(' | ') : ''));
+      resetScan(failedFiles);                 // photos that failed stay in the picker, so Read tries them again
+      if (failedFiles.length && back) { state.scan.backFile = back; renderPicks(); }
+      refreshCounts();
+      var msg = total > 1
+        ? total + ' photos read: ' + found + ' card' + (found === 1 ? '' : 's') + ' found.' + (failed.length ? ' ' + failed.length + ' photo(s) failed and are still selected: press Read to try again.' : '')
+        : (failed.length ? '' : (found ? found + ' card' + (found > 1 ? 's' : '') + ' found.' : 'No readable card found in this photo.'));
+      if (found) msg += ' Check each one, add how you know them, then Save.';
+      setStatus(status, msg.trim());
+      if (failed.length) banner(failed.join(' | '), true);
+    });
+  }
+
+  function deviceText() {
+    var ua = navigator.userAgent || '';
+    var dev = /iPhone|iPad/.test(ua) ? 'iPhone/iPad' : /Android/.test(ua) ? 'Android' : /Mac/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows' : 'other';
+    var br = /Edg\//.test(ua) ? 'Edge' : /CriOS|Chrome\//.test(ua) ? 'Chrome' : /Safari\//.test(ua) ? 'Safari' : /Firefox/.test(ua) ? 'Firefox' : 'browser';
+    return dev + ', ' + br;
+  }
+
+  // v0.4.6: note in the Log when the page went to the background during a scan (phone screen off, other app)
+  var hiddenAt = 0;
+  document.addEventListener('visibilitychange', function () {
+    if (!state.scan.busy) { hiddenAt = 0; return; }
+    if (document.hidden) hiddenAt = Date.now();
+    else if (hiddenAt) {
+      logEvent('batch_background', 'Page was in the background for ' + Math.round((Date.now() - hiddenAt) / 1000) + ' s during a scan');
+      hiddenAt = 0;
+    }
+  });
+
+  var TEMPORARY_ERROR = /usage limit|temporary problem|try again in a minute|overloaded|\b429\b|\b503\b|connection|network|timed? ?out|not answering|no answer/i;
+
+  function waitWithCountdown(seconds, text) {
+    return new Promise(function (resolve) {
+      var left = seconds;
+      (function tick() {
+        setStatus($('scanStatus'), text + left + ' s…', true);
+        if (left-- <= 0) return resolve();
+        setTimeout(tick, 1000);
+      })();
+    });
+  }
+
+  /** Tells the server this scan failed: its unfinished drafts are removed from Contacts and the reason goes in the Log. */
+  function cancelScan(token, e) {
+    return run('apiCancelScan', token, errMsg(e)).catch(function () { /* best effort */ });
+  }
+
+  /** Reads one photo (plus its back photo). Resolves with the number of cards, after all detail reads are done. */
+  function readOnePhoto(frontFile, backFile, prefix, groupLabel) {
+    var status = $('scanStatus');
+    var frontSrc, backSrc, aiFront, aiBack;
+    var token = Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+    setStatus(status, prefix + 'Preparing the photo…', true);
+    var p = loadImage(frontFile).then(function (src) {
+      frontSrc = src;
+      aiFront = toJpeg(src, AI_MAX_EDGE, AI_MAX_BYTES);
+      if (!backFile) return null;
+      return loadImage(backFile).then(function (b) { backSrc = b; aiBack = toJpeg(b, AI_MAX_EDGE, AI_MAX_BYTES); });
+    }).then(function () {
+      setStatus(status, prefix + 'Reading the cards… usually 10–40 seconds', true);
+      return runTimed(240000, 'apiProcessScan', { front: aiFront.b64, back: aiBack ? aiBack.b64 : '', fileName: frontFile.name || '', token: token })
+        .catch(function (e) {
+          // the server may still have saved drafts (e.g. the answer was lost on the way back): remove them
+          return cancelScan(token, e).then(function () { throw e; });
+        });
+    });
+
+    return p.then(function (res) {
+      if (res.cancelled) throw new Error('The scan was stopped before the cards were saved. Press Read to try again.');
+      // Crop every card first. If that fails, nothing is shown and the drafts are removed again.
+      var prepared;
+      try {
+        prepared = res.cards.map(function (c) {
+          var crop = c.box ? boxToCrop(frontSrc, c.box) : null;
+          var fi = crop ? toJpeg(frontSrc, CARD_MAX_EDGE, CARD_MAX_BYTES, crop, c.rotation) : toJpeg(frontSrc, CARD_MAX_EDGE, CARD_MAX_BYTES, null, c.rotation);
+          var bi = null;
+          if (backSrc) {
+            var bcrop = c.backBox ? boxToCrop(backSrc, c.backBox) : null;
+            if (bcrop) bi = toJpeg(backSrc, CARD_MAX_EDGE, CARD_MAX_BYTES, bcrop, c.backRotation);
+            else if (res.cards.length === 1) bi = toJpeg(backSrc, CARD_MAX_EDGE, CARD_MAX_BYTES, null, c.backRotation);
+          }
+          if (!fi || !fi.b64) throw new Error('This device could not cut out the card images (out of memory?). Try fewer photos at a time.');
+          return { front: fi, back: bi };
+        });
+      } catch (e) {
+        return cancelScan(token, 'App could not prepare the card images: ' + errMsg(e)).then(function () { throw e; });
+      }
+      var results = el('div', { class: 'scan-group' });
+      if (groupLabel) results.appendChild(el('div', { class: 'scan-group-label', text: groupLabel }));
+      $('scanResults').insertBefore(results, $('scanResults').firstChild);
+      var n = res.cards.length;
+      if (res.skipped && res.skipped.length) {
+        results.appendChild(el('div', { class: 'panel' }, el('strong', { text: 'Skipped: ' }),
+          res.skipped.join('; ') + '. Take those cards again, flat and apart, if you need them.'));
+      }
+      var jobs = [];
+      res.cards.forEach(function (c, idx) {
+        var frontImg = prepared[idx].front;
+        var backImg = prepared[idx].back;
+        function build(data, extraNote) {
+          var card = reviewCard({
+            contactId: c.contactId, status: 'Pending review', fields: data.fields, context: {},
+            lowFields: data.lowFields, confidence: data.confidence,
+            checkNotes: [data.checkNotes, extraNote].filter(Boolean).join(' '), duplicates: data.duplicates,
+            frontImg: frontImg.dataUrl, backImg: backImg ? backImg.dataUrl : null
+          }, {
+            onUseWhole: function () {
+              var whole = toJpeg(frontSrc, CARD_MAX_EDGE, CARD_MAX_BYTES, null, c.rotation);
+              card._setFront(whole.dataUrl);
+              uploadCrop(c.contactId, 'front', whole, card);
+            }
+          });
+          return card;
+        }
+        var boxArea = c.box ? ((c.box[2] - c.box[0]) * (c.box[3] - c.box[1])) / 1e6 : 1;
+        var detail = DETAIL_READ && (res.cards.length > 1 || boxArea < 0.6);
+        if (!detail) {
+          var card = build(c);
+          results.appendChild(card);
+          uploadCrop(c.contactId, 'front', frontImg, card);
+          if (backImg) uploadCrop(c.contactId, 'back', backImg, card);
+          return;
+        }
+        var holder = el('div', { class: 'rcard' },
+          el('div', { class: 'rcard-head' }, el('h3', { text: c.fields.Full_Name || c.fields.Company || ('Card ' + (idx + 1)) }), el('span', { class: 'id num', text: c.contactId })),
+          el('div', { class: 'rcard-body' },
+            el('div', { class: 'imgs' }, el('img', { src: frontImg.dataUrl, alt: 'Card front' })),
+            el('div', { class: 'status' }, el('span', { class: 'spinner' }), el('span', { text: 'Reading this card in detail…' }))));
+        results.appendChild(holder);
+        jobs.push(function () {
+          return makeThumb(frontImg.dataUrl).catch(function () { return ''; }).then(function (thumb) {
+            if (thumb) state.thumbs[c.contactId] = thumb;
+            return runTimed(180000, 'apiReadCard', c.contactId, frontImg.b64, backImg ? backImg.b64 : '', thumb);
+          }).then(function (data) { results.replaceChild(build(data), holder); })
+            .catch(function (e) {
+              var card = build(c, '(Detail read failed: ' + errMsg(e) + ' These are the first-pass results, check them carefully.)');
+              results.replaceChild(card, holder);
+              uploadCrop(c.contactId, 'front', frontImg, card);
+              if (backImg) uploadCrop(c.contactId, 'back', backImg, card);
+            });
+        });
+      });
+      if (results.childNodes.length > (groupLabel ? 1 : 0) && (!prefix || prefix.indexOf('Photo 1 of') === 0)) results.scrollIntoView({ behavior: 'smooth' });
+      if (jobs.length) setStatus(status, prefix + 'Reading ' + jobs.length + ' card' + (jobs.length > 1 ? 's' : '') + ' in detail…', true);
+      return runLimited(jobs, 2).then(function () { return n; });
+    });
+  }
+
+  // ------------------------------------------------------------------
+  // REVIEW
+  // ------------------------------------------------------------------
+  function contactRow(c, onClick) {
+    return el('button', { type: 'button', class: 'row', onclick: onClick },
+      el('div', { class: 'main' },
+        el('div', { class: 'name', text: c.Full_Name || c.Company || '(no name)' }),
+        el('div', { class: 'sub', text: [c.Job_Title, c.Company].filter(Boolean).join(', ') || '—' }),
+        el('div', { class: 'meta', text: c.Contact_ID + ', added ' + prettyDate(day(c.Date_Entered)) + (c.Entered_By ? ' by ' + personName(c.Entered_By) : '') })),
+      el('span', { class: 'pill' + (c.Status === 'Pending review' ? ' medium' : ''), text: c.Status === 'Pending review' ? 'Draft' : 'Needs context' }));
+  }
+
+  function loadQueue() {
+    var list = $('queueList');
+    clear(list);
+    clear($('queueEditor'));
+    list.appendChild(el('div', { class: 'empty', text: 'Loading…' }));
+    run('apiGetQueue').then(function (rows) {
+      clear(list);
+      if (!rows.length) { list.appendChild(el('div', { class: 'empty', text: 'Nothing to review. Every card is saved with its context.' })); return; }
+      rows.forEach(function (c) {
+        list.appendChild(contactRow(c, function () { reviewInDrawer(c); }));
+      });
+    }).catch(function (e) { clear(list); list.appendChild(el('div', { class: 'empty', text: errMsg(e) })); });
+  }
+
+  function reviewInDrawer(c) {
+    var panel = $('drawerPanel');
+    openDrawer();
+    clear(panel);
+    panel.appendChild(el('div', { class: 'd-top' },
+      el('button', { class: 'icon-btn', type: 'button', 'aria-label': 'Close', onclick: closeDrawer }, icon('close')),
+      el('span', { class: 'id num', text: (c.Status === 'Pending review' ? 'Draft ' : 'Needs context ') + c.Contact_ID })));
+    var host = el('div', { class: 'd-body' });
+    panel.appendChild(host);
+    openEditor(c.Contact_ID, host, function (res) {
+      state.loaded = false;
+      toast(res && res.discarded ? 'Removed from the list' : 'Saved');
+      setTimeout(function () { closeDrawer(); loadQueue(); }, 700);
+    });
+  }
+
+  function openEditor(contactId, target, onSaved) {
+    clear(target);
+    target.appendChild(el('div', { class: 'status' }, el('span', { class: 'spinner' }), el('span', { text: 'Loading ' + contactId + '…' })));
+    run('apiGetContact', contactId).then(function (c) {
+      clear(target);
+      var fields = {}, ctx = {};
+      (state.boot.cardFields || []).forEach(function (k) { fields[k] = c[k]; });
+      ['Type', 'Tags', 'Event_Met', 'Notes', 'Follow_Up', 'Follow_Up_Date'].forEach(function (k) { ctx[k] = c[k]; });
+      var hasFront = !!(c.Front_Image || c._sourceFront);
+      var card = reviewCard({
+        contactId: c.Contact_ID, status: c.Status, fields: fields, context: ctx,
+        lowFields: [], confidence: c.AI_Confidence, checkNotes: c.Check_Notes, duplicates: [],
+        frontImg: hasFront ? 'loading' : null, backImg: c.Back_Image ? 'loading' : null
+      }, { allowArchive: c.Status !== 'Pending review', onSaved: onSaved });
+      target.appendChild(card);
+      if (hasFront) run('apiGetImage', c.Front_Image || c._sourceFront).then(card._setFront).catch(function () { card._setFront(null); });
+      if (c.Back_Image) run('apiGetImage', c.Back_Image).then(card._setBack).catch(function () { card._setBack(null); });
+    }).catch(function (e) {
+      clear(target);
+      target.appendChild(el('div', { class: 'banner error', text: errMsg(e) }));
+    });
+  }
+
+  // ------------------------------------------------------------------
+  // DUPLICATES
+  // ------------------------------------------------------------------
+  function loadDupes() {
+    var out = $('dupesOut');
+    clear(out);
+    out.appendChild(el('div', { class: 'status' }, el('span', { class: 'spinner' }), el('span', { text: 'Looking for people saved more than once…' })));
+    run('apiFindDuplicateGroups').then(function (groups) {
+      clear(out);
+      if (!groups.length) { out.appendChild(el('div', { class: 'panel empty', text: 'No duplicates found.' })); return; }
+      out.appendChild(el('p', { class: 'hint', style: 'margin:0 0 14px', text: groups.length + ' group' + (groups.length > 1 ? 's' : '') + ' to check. Details that differ from the kept record are copied into its Notes, so nothing is lost.' }));
+      groups.forEach(function (g) { out.appendChild(dupGroup(g)); });
+    }).catch(function (e) { clear(out); out.appendChild(el('div', { class: 'banner error', text: errMsg(e) })); });
+  }
+
+  function dupGroup(g) {
+    var keep = g.contacts.slice().sort(function (a, b) { return filled(b) - filled(a); })[0].Contact_ID;
+    function filled(c) { return ['Email', 'Phone_Mobile', 'Job_Title', 'Company', 'Address', 'Front_Image', 'Type', 'Tags'].filter(function (k) { return c[k]; }).length; }
+    var box = el('div', { class: 'dgroup' });
+    var cols = el('div', { class: 'dcols' });
+    var keys = ['Company', 'Job_Title', 'Email', 'Phone_Mobile', 'Country', 'Event_Met', 'Date_Entered'];
+    function same(k) { var v = g.contacts.map(function (c) { return String(c[k] || '').toLowerCase().trim(); }); return v[0] && v.every(function (x) { return x === v[0]; }); }
+    function draw() {
+      clear(cols);
+      g.contacts.forEach(function (c) {
+        var on = c.Contact_ID === keep;
+        var dl = el('dl', { class: 'kv' });
+        keys.forEach(function (k) {
+          dl.appendChild(el('dt', { text: { Job_Title: 'Title', Phone_Mobile: 'Mobile', Event_Met: 'Met at', Date_Entered: 'Added' }[k] || k }));
+          dl.appendChild(el('dd', {}, el('span', { class: c[k] && same(k) ? 'same' : '', text: k === 'Date_Entered' ? prettyDate(day(c[k])) : (c[k] || '—') })));
+        });
+        cols.appendChild(el('div', { class: 'dcol' + (on ? ' keep' : ''), role: 'radio', 'aria-checked': String(on), tabindex: '0',
+          onclick: function () { keep = c.Contact_ID; draw(); }, onkeydown: function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); keep = c.Contact_ID; draw(); } } },
+          el('div', { class: 'keepmark' }, el('input', { type: 'radio', tabindex: '-1', checked: on, 'aria-hidden': 'true' }), on ? 'Keep this one' : 'Merge into the kept one'),
+          el('h3', { text: c.Full_Name || c.Company }), el('div', { class: 'muted num', style: 'font-size:13px;margin-bottom:8px', text: c.Contact_ID }), dl));
+      });
+    }
+    draw();
+    var msg = el('span', { class: 'muted', style: 'font-size:13.5px' });
+    var mergeBtn = el('button', { class: 'btn primary small', type: 'button', text: 'Merge ' + g.contacts.length + ' into one', onclick: function () {
+      mergeBtn.disabled = true; msg.textContent = 'Merging…';
+      run('apiMergeGroup', keep, g.contacts.map(function (c) { return c.Contact_ID; }).filter(function (id) { return id !== keep; })).then(function (c) {
+        state.loaded = false;
+        clear(box);
+        box.appendChild(el('div', { class: 'saved-msg', text: 'Merged into ' + (c.Full_Name || c.Company) + ' (' + c.Contact_ID + ').' }));
+      }).catch(function (e) { mergeBtn.disabled = false; msg.textContent = errMsg(e); });
+    } });
+    box.appendChild(el('div', { class: 'dgroup-head' },
+      el('h3', { text: g.contacts[0].Full_Name || g.contacts[0].Company }),
+      g.reasons.map(function (r) { return el('span', { class: 'pill', text: r }); }),
+      el('span', { class: 'spacer' }), msg, mergeBtn,
+      el('button', { class: 'btn small', type: 'button', text: 'Not the same person', onclick: function () {
+        run('apiIgnoreDuplicates', g.key).then(function () { clear(box); box.appendChild(el('div', { class: 'muted', text: 'Marked as different people. This group will not be shown again.' })); });
+      } })));
+    box.appendChild(cols);
+    return box;
+  }
+
+  // ------------------------------------------------------------------
+  // SETTINGS (admin)
+  // ------------------------------------------------------------------
+  function loadSettings() {
+    var out = $('settingsOut');
+    clear(out);
+    out.appendChild(el('div', { class: 'status' }, el('span', { class: 'spinner' }), el('span', { text: 'Loading settings…' })));
+    run('apiAdminGet').then(function (d) { renderSettings(d); }).catch(function (e) { clear(out); out.appendChild(el('div', { class: 'banner error', text: errMsg(e) })); });
+  }
+
+  function renderSettings(d) {
+    var out = $('settingsOut');
+    clear(out);
+
+    // Users & PINs (v0.5.0)
+    var usersPanel = usersPinPanel(d.users);
+
+    // Types & tags
+    var types = d.types.map(function (t) { return t.name; });
+    var tagsArr = d.tags.map(function (t) { return t.name; });
+    var listMsg = el('span', { class: 'muted', style: 'font-size:13.5px' });
+    function listEditor(arr, counts, label) {
+      var wrap = el('div', { class: 'listedit' });
+      var input = el('input', { class: 'input', type: 'text', placeholder: 'New ' + label.toLowerCase(), 'aria-label': 'New ' + label.toLowerCase() });
+      function draw() {
+        clear(wrap);
+        arr.forEach(function (name, i) {
+          var n = counts[name.toLowerCase()] || 0;
+          wrap.appendChild(el('span', { class: 'chip' }, name, el('span', { class: 'muted', style: 'font-size:12px', text: ' ' + n }),
+            el('button', { type: 'button', 'aria-label': 'Remove ' + name, title: n ? 'Removes it from the list only; ' + n + ' contacts keep it' : 'Remove', onclick: function () { arr.splice(i, 1); draw(); } }, '×')));
+        });
+      }
+      draw();
+      function add() { var v = input.value.trim(); if (v && !arr.some(function (x) { return x.toLowerCase() === v.toLowerCase(); })) { arr.push(v); draw(); } input.value = ''; }
+      input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); add(); } });
+      return el('div', { style: 'margin-bottom:16px' }, el('div', { class: 'subhead', text: label + 's' }), wrap,
+        el('div', { class: 'inline-add' }, input, el('button', { class: 'btn', type: 'button', text: 'Add', onclick: add })));
+    }
+    var tCount = {}, gCount = {};
+    d.types.forEach(function (t) { tCount[t.name.toLowerCase()] = t.count; });
+    d.tags.forEach(function (t) { gCount[t.name.toLowerCase()] = t.count; });
+    var renameFrom = el('select', { class: 'input', 'aria-label': 'Tag to rename' }, tagsArr.map(function (t) { return el('option', { value: t, text: t }); }));
+    var renameTo = el('input', { class: 'input', type: 'text', placeholder: 'New name (or an existing tag to merge into)', 'aria-label': 'New tag name' });
+    var listsPanel = el('div', { class: 'panel' },
+      el('div', { class: 'panel-head' }, el('h2', { text: 'Types and tags' })),
+      el('p', { class: 'hint', style: 'margin:0 0 14px', text: 'These are the choices offered when saving a card. Numbers show how many people use each one.' }),
+      listEditor(types, tCount, 'Type'),
+      listEditor(tagsArr, gCount, 'Tag'),
+      el('div', { class: 'actions', style: 'margin-top:0' },
+        el('button', { class: 'btn primary', type: 'button', text: 'Save lists', onclick: function () {
+          listMsg.textContent = 'Saving…';
+          run('apiAdminSaveLists', types, tagsArr).then(function (nd) { listMsg.textContent = 'Saved.'; state.boot.types = nd.types.map(function (t) { return t.name; }); state.boot.tags = nd.tags.map(function (t) { return t.name; }); })
+            .catch(function (e) { listMsg.textContent = errMsg(e); });
+        } }), listMsg),
+      tagsArr.length ? el('div', { style: 'margin-top:20px' },
+        el('div', { class: 'subhead', text: 'Rename a tag on everyone' }),
+        el('div', { class: 'fields' }, renameFrom, renameTo),
+        el('div', { class: 'actions' }, el('button', { class: 'btn', type: 'button', text: 'Rename tag', onclick: function () {
+          if (!renameTo.value.trim()) return;
+          listMsg.textContent = 'Renaming…';
+          run('apiAdminRenameTag', renameFrom.value, renameTo.value).then(function (r) {
+            state.loaded = false; renderSettings(r.admin); toast('Tag renamed on ' + r.updated + ' people');
+          }).catch(function (e) { listMsg.textContent = errMsg(e); });
+        } }))) : null);
+
+    // Thumbnails + info
+    var prog = el('div', { class: 'progress', hidden: true }, el('span'));
+    var thumbMsg = el('p', { class: 'hint', text: 'Card pictures on the People page come from small thumbnails. Cards scanned before v0.4.0 do not have one yet.' });
+    var thumbBtn = el('button', { class: 'btn', type: 'button', text: 'Create missing thumbnails', onclick: function () { buildThumbs(thumbBtn, thumbMsg, prog); } });
+    var info = d.info;
+    var aboutPanel = el('div', { class: 'panel' },
+      el('div', { class: 'panel-head' }, el('h2', { text: 'Card pictures' })), thumbMsg, el('div', { class: 'actions' }, thumbBtn), prog,
+      el('div', { class: 'panel-head', style: 'margin-top:22px' }, el('h2', { text: 'About this Rolodex' })),
+      el('dl', { class: 'kv info-list' },
+        el('dt', { text: 'Version' }), el('dd', { class: 'num', text: info.version }),
+        el('dt', { text: 'AI model' }), el('dd', { text: info.model + (info.apiKeySet ? '' : ' (API key not set)') }),
+        el('dt', { text: 'Image relay' }), el('dd', { text: info.relay ? 'On (not needed any more since v0.5.0: you can switch it off)' : 'Off: not needed, the app saves everything as the Rolodex account' }),
+        el('dt', { text: 'Reminders' }), el('dd', { text: 'Turned on from the spreadsheet: Rolodex › Turn on follow-up reminders' })));
+
+    out.appendChild(el('div', { class: 'set-grid' }, el('div', {}, usersPanel, listsPanel), aboutPanel));
+  }
+
+  function shareText(shared, email, add) {
+    if (!shared || !shared.length) return add ? 'Saved.' : 'Removed.';
+    var bad = shared.filter(function (s) { return !s.ok; });
+    if (!bad.length) return add ? email + ' was added and can now open the app link.' : email + ' was removed and no longer has access.';
+    return (add ? 'Added, but sharing failed for: ' : 'Removed, but could not unshare: ') + bad.map(function (s) { return s.what + ' (' + s.error + ')'; }).join('; ') + '. Share it by hand in Google Drive.';
+  }
+
+  function buildThumbs(btn, msg, prog) {
+    btn.disabled = true;
+    msg.textContent = 'Checking…';
+    run('apiMissingThumbs').then(function (items) {
+      if (!items.length) { msg.textContent = 'Every card already has a thumbnail.'; btn.disabled = false; return; }
+      prog.hidden = false;
+      var done = 0, failed = 0;
+      var jobs = items.map(function (it) {
+        return function () {
+          return run('apiGetImage', it.image).then(makeThumb).then(function (t) {
+            if (!t) throw new Error('too big');
+            state.thumbs[it.id] = t;
+            return run('apiSaveThumb', it.id, t);
+          }).catch(function () { failed++; }).then(function () {
+            done++;
+            prog.firstChild.style.width = Math.round(done / items.length * 100) + '%';
+            msg.textContent = 'Creating thumbnails: ' + done + ' of ' + items.length + '…';
+          });
+        };
+      });
+      runLimited(jobs, 3).then(function () {
+        msg.textContent = (items.length - failed) + ' thumbnail' + (items.length - failed === 1 ? '' : 's') + ' created' + (failed ? ', ' + failed + ' failed (try again later)' : '') + '.';
+        btn.disabled = false;
+      });
+    }).catch(function (e) { msg.textContent = errMsg(e); btn.disabled = false; });
+  }
+
+  // ------------------------------------------------------------------
+  // Start
+  // ------------------------------------------------------------------
+  function wire() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-view]'), function (b) {
+      b.addEventListener('click', function () { show(b.getAttribute('data-view')); });
+    });
+    $('mSearch').addEventListener('click', function () { show('people', { focus: true }); });
+    $('logoutBtn').addEventListener('click', function () { logout(false); });
+    $('logoutBtnM').addEventListener('click', function () { logout(false); });
+    wirePickers();
+    $('readBtn').addEventListener('click', readCards);
+    $('clearBtn').addEventListener('click', function () { resetScan(); });
+    var t;
+    $('searchBox').addEventListener('input', function () { clearTimeout(t); t = setTimeout(function () { applyFilters(); }, 140); });
+    FILTERS.concat(['fSort']).forEach(function (id) { $(id).addEventListener('change', function () { applyFilters(); }); });
+    $('clearFilters').addEventListener('click', function () { resetFilters(); applyFilters(); });
+    $('filterToggle').addEventListener('click', function () {
+      var open = !$('peopleTools').classList.contains('open');
+      $('peopleTools').classList.toggle('open', open);
+      $('filterToggle').setAttribute('aria-expanded', String(open));
+    });
+    $('modeCards').addEventListener('click', function () { setMode('cards'); });
+    $('modeTable').addEventListener('click', function () { setMode('table'); });
+    $('copyEmailsBtn').addEventListener('click', copyEmails);
+    $('csvBtn').addEventListener('click', function () { exportFile('csv'); });
+    $('vcfBtn').addEventListener('click', function () { exportFile('vcf'); });
+    $('drawerScrim').addEventListener('click', closeDrawer);
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        if (document.querySelector('.zoom')) { var z = document.querySelector('.zoom'); z.parentNode.removeChild(z); return; }
+        if (!$('drawer').hidden) closeDrawer();
+      }
+      var tag = (e.target && e.target.tagName) || '';
+      if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(tag) && $('drawer').hidden) { e.preventDefault(); show('people', { focus: true }); }
+    });
+  }
+
+  function start() {
+    wire();
+    try {
+      google.script.history.setChangeHandler(function (e) {
+        var v = (e.state && e.state.v) || (e.location && e.location.hash) || 'home';
+        if (state.boot && VIEWS.indexOf(v) !== -1) show(v, { fromHistory: true });
+      });
+    } catch (e) { /* not available */ }
+    if (store(TOKEN_KEY)) enterApp(); else showLogin();
+  }
+
+  /** After login (or with a saved token): load the Rolodex */
+  function enterApp() {
+    $('login').hidden = true;
+    show('home');
+    run('apiBootstrap').then(function (boot) {
+      state.boot = boot;
+      setCounts(boot.counts);
+      var role = boot.user.role ? boot.user.role.charAt(0).toUpperCase() + boot.user.role.slice(1) : '';
+      $('me').textContent = boot.user.name + (role ? ' · ' + role : '');
+      $('versionLabel').textContent = 'v' + boot.version;
+      $('moreFoot').textContent = 'Signed in as ' + boot.user.name + ' (' + role + '). Rolodex v' + boot.version + '.';
+      Array.prototype.forEach.call(document.querySelectorAll('[data-admin]'), function (n) { n.hidden = !boot.isAdmin; });
+      Array.prototype.forEach.call(document.querySelectorAll('[data-view="scan"], [data-view="review"]'), function (n) { n.hidden = !boot.canEdit; });
+      if (!boot.apiKeySet) banner('The Gemini API key is not set yet. Admin: in the spreadsheet, Rolodex menu › 2. Set Gemini API key.');
+      if (state.view === 'home') renderHome();
+    }).catch(function (e) {
+      if (!store(TOKEN_KEY)) return;          // logout() already showed the login screen
+      clear($('view-home'));
+      banner(errMsg(e), true);
+    });
+  }
+
+  function showLogin(msg) {
+    var box = $('lgBody');
+    $('login').hidden = false;
+    clear(box);
+    box.appendChild(el('p', { class: 'hint', text: 'Loading…' }));
+    gs('loginOptions').then(function (r) {
+      clear(box);
+      if (r.version) $('lgVer').textContent = 'Rolodex v' + r.version;
+      if (!r.ok) { box.appendChild(el('div', { class: 'banner error', text: r.error })); return; }
+      if (!r.users.length) { box.appendChild(el('div', { class: 'banner', text: 'No users yet. In the Google Sheet, run Rolodex › 3. Add or reset a user to create the first Admin.' })); return; }
+      var last = store('rolodex_last_user');
+      var sel = el('select', { class: 'input', id: 'lgUser', 'aria-label': 'Name' }, r.users.map(function (u) {
+        var o = el('option', { value: u.id, text: u.name });
+        if (u.id === last) o.selected = true;
+        return o;
+      }));
+      var pin = el('input', { class: 'input pin', id: 'lgPin', type: 'password', inputmode: 'numeric', maxlength: '6', autocomplete: 'off', 'aria-label': 'PIN' });
+      var err = el('div', { class: 'lg-err', role: 'alert', text: msg || '' });
+      var go = el('button', { class: 'btn primary', type: 'button', style: 'width:100%;margin-top:14px', text: 'Sign in' });
+      function submit() {
+        var p = pin.value.trim();
+        if (!/^\d{6}$/.test(p)) { err.textContent = 'The PIN is 6 digits.'; return; }
+        go.disabled = true; err.textContent = '';
+        gs('login', sel.value, p).then(function (res) {
+          if (!res.ok) { err.textContent = res.error; go.disabled = false; pin.value = ''; pin.focus(); return; }
+          store(TOKEN_KEY, res.token); store('rolodex_last_user', sel.value);
+          pin.value = '';
+          enterApp();
+        }).catch(function (e) { err.textContent = errMsg(e); go.disabled = false; });
+      }
+      go.addEventListener('click', submit);
+      pin.addEventListener('keydown', function (e) { if (e.key === 'Enter') submit(); });
+      box.appendChild(el('div', { class: 'field' }, el('label', { text: 'Name' }), sel));
+      box.appendChild(el('div', { class: 'field', style: 'margin-top:12px' }, el('label', { text: 'PIN' }), pin));
+      box.appendChild(err);
+      box.appendChild(go);
+      pin.focus();
+    }).catch(function (e) { clear(box); box.appendChild(el('div', { class: 'banner error', text: errMsg(e) })); });
+  }
+
+  function logout(expired) {
+    store(TOKEN_KEY, null);
+    state.boot = null;
+    state.loaded = false;
+    closeDrawer();
+    showLogin(expired ? 'Session expired. Please sign in again.' : '');
+  }
+
+  /** Settings › Users & PINs (Admins). Same fields as the CRM's Users tab. */
+  function usersPinPanel(users) {
+    var msg = el('p', { class: 'hint', style: 'margin:10px 0 0' });
+    var tbody = el('tbody');
+    var fId = '', fName = el('input', { class: 'input', type: 'text', 'aria-label': 'Name' });
+    var fRole = el('select', { class: 'input', 'aria-label': 'Role' }, ['Viewer', 'Editor', 'Admin'].map(function (r) { return el('option', { value: r, text: r }); }));
+    var fPin = el('input', { class: 'input pin', type: 'password', inputmode: 'numeric', maxlength: '6', autocomplete: 'new-password', 'aria-label': 'PIN' });
+    var fEmail = el('input', { class: 'input', type: 'email', placeholder: 'optional, for reminders', 'aria-label': 'Email' });
+    var fActive = el('select', { class: 'input', 'aria-label': 'Active' }, el('option', { value: 'Yes', text: 'Active' }), el('option', { value: 'No', text: 'Inactive' }));
+    var title = el('div', { class: 'subhead', text: 'New user' });
+    var pinHint = el('label', { text: 'PIN (6 digits)' });
+    function fill(u) {
+      fId = u ? u.id : '';
+      fName.value = u ? u.name : ''; fRole.value = u ? u.role : 'Editor'; fPin.value = '';
+      fEmail.value = u ? u.email : ''; fActive.value = u && !u.active ? 'No' : 'Yes';
+      title.textContent = u ? 'Edit ' + u.name : 'New user';
+      pinHint.textContent = u ? 'New PIN (leave empty to keep)' : 'PIN (6 digits)';
+      msg.textContent = '';
+    }
+    function draw(list) {
+      clear(tbody);
+      list.forEach(function (u) {
+        var me = state.boot && state.boot.user && u.id === state.boot.user.id;
+        tbody.appendChild(el('tr', {},
+          el('td', {}, el('strong', { text: u.name }), el('div', { class: 'muted', style: 'font-size:13px', text: u.id + (u.email ? ' · ' + u.email : '') })),
+          el('td', { text: u.role }),
+          el('td', { text: u.active ? 'Active' : 'Inactive' }),
+          el('td', { style: 'text-align:right' }, me ? el('span', { class: 'muted', style: 'font-size:13px;margin-right:10px', text: 'You' }) : null,
+            el('button', { class: 'btn small', type: 'button', text: 'Edit', onclick: function () { fill(u); fName.focus(); } }))));
+      });
+    }
+    draw(users);
+    var save = el('button', { class: 'btn primary', type: 'button', style: 'width:100%', text: 'Save user', onclick: function () {
+      var p = fPin.value.trim();
+      if (p && !/^\d{6}$/.test(p)) { msg.textContent = 'The PIN must be exactly 6 digits.'; return; }
+      if (!fId && !p) { msg.textContent = 'A new user needs a 6-digit PIN.'; return; }
+      save.disabled = true; msg.textContent = 'Saving…';
+      run('apiUsersSave', { UserID: fId, Name: fName.value, Pin: p, Role: fRole.value, Active: fActive.value, Email: fEmail.value }).then(function (r) {
+        draw(r.users); fill(null); msg.textContent = 'Saved. Tell the person their PIN in person or by phone, not by email.';
+        save.disabled = false;
+      }).catch(function (e) { msg.textContent = errMsg(e); save.disabled = false; });
+    } });
+    fill(null);
+    return el('div', { class: 'panel' },
+      el('div', { class: 'panel-head' }, el('h2', { text: 'Users & PINs' }),
+        el('button', { class: 'btn small', type: 'button', text: 'New user', onclick: function () { fill(null); fName.focus(); } })),
+      el('table', { class: 'users' }, el('thead', {}, el('tr', {}, el('th', { text: 'Person' }), el('th', { text: 'Role' }), el('th', { text: 'Status' }), el('th'))), tbody),
+      title,
+      el('div', { class: 'adduser' },
+        el('div', { class: 'field s3' }, el('label', { text: 'Name' }), fName),
+        el('div', { class: 'field s2' }, el('label', { text: 'Role' }), fRole),
+        el('div', { class: 'field s2' }, pinHint, fPin),
+        el('div', { class: 'field s3' }, el('label', { text: 'Email (optional)' }), fEmail),
+        el('div', { class: 'field s2' }, el('label', { text: 'Status' }), fActive),
+        el('div', { class: 's2' }, save)),
+      msg,
+      el('p', { class: 'hint', text: 'People sign in with their name and a 6-digit PIN; nobody needs access to the spreadsheet or Drive. Viewer: look and export only. Editor: also scan and edit. Admin: also this page. 5 wrong PINs lock a user for 15 minutes. The email is only used for the Monday follow-up reminder; without it, their reminders go to the company account.' }));
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
+  else start();
+})();
+</script>
+</body>
+</html>
